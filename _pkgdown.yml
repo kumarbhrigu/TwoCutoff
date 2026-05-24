@@ -1,4 +1,20 @@
 url: https://kumarbhrigu.github.io/TwoCutoff/
+
+home:
+  title: TwoCutoff
+  links:
+     - text: View on CRAN
+       href: https://cran.r-project.org/package=JMbdirect
+
+
 template:
   bootstrap: 5
+  light-switch: true
+  params:
+     bootswatch: yeti
+
+
+authors:
+  sidebar:
+    roles: [aut, cre, ctb]
 
