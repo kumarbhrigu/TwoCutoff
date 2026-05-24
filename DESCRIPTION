@@ -1,0 +1,33 @@
+Package: TwoCutoff
+Type: Package
+Title: Deriving Clinically Interpretable Cutoffs for Disease Biomarkers
+Version: 0.1.0
+Authors@R: c(person(("Bhrigu Kumar"), "Rajbongshi",
+                    email="kumarbhrigu536@gmail.com",
+                    role=c("aut", "cre","ctb")),
+             person(("Seyed Ehsan"), "Saffari", role=c("aut","ctb")),
+             person(("Nastaran"), "Marzban", role=c("aut","ctb")))
+Maintainer: Bhrigu Kumar Rajbongshi <kumarbhrigu536@gmail.com>
+Description: Provides a reproducible pipeline for deriving two clinically meaningful cutoffs 
+    for disease biomarkers using a unified two-stage framework. The package 
+    integrates finite mixture modeling with confounder-adjusted XGBoost risk prediction, 
+    followed by decision curve analysis to evaluate clinical utility. Outputs include 
+    biomarker density plots, risk calibration curves, decision curves, and summary tables 
+    of diagnostic performance. Designed for researchers in biostatistics, neurology, and 
+    data science, TwoCutoff emphasizes reproducibility, transparency, and clinical 
+    interpretability.
+URL: https://github.com/kumarbhrigu/TwoCutoff
+BugReports: https://github.com/kumarbhrigu/TwoCutoff/issues
+Imports: dplyr, mixtools, stats, pROC, xgboost, ggplot2, caret, patchwork, gridExtra
+License: GPL-3
+Encoding: UTF-8
+LazyData: true
+Depends: R (>= 4.0.0)
+RoxygenNote: 7.3.2
+NeedsCompilation: no
+Suggests: rmarkdown, DiagrammeR, knitr, devtools
+VignetteBuilder: knitr
+Packaged: 2026-05-05 17:32:42 UTC; bhrigu
+Author: Bhrigu Kumar Rajbongshi [aut, cre, ctb],
+  Seyed Ehsan Saffari [aut, ctb],
+  Nastaran Marzban [aut, ctb]
