@@ -1,17 +1,5 @@
 ---
 title: "Introduction to TwoCutoff"
-author: |
-  **Bhrigu Kumar Rajbongshi**  
-  Department of Neurology, AIIMS, New Delhi  
-  kumarbhrigu536@gmail.com  
-
-  **Seyed Ehsan Saffari**  
-  Duke-NUS Medical School, National University of Singapore  
-  ehsan.saffari@duke-nus.edu.sg
-
-  **Nastaran Marzban**  
-  Department of Statistics, Persian Gulf University  
-  nastaran.marzban@gmail.com 
 date: "`r Sys.Date()`"
 output: rmarkdown::html_vignette
 vignette: >
