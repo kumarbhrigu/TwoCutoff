@@ -58,6 +58,11 @@
 #'         \code{adjusted_risk} (confounder-adjusted risk score).
 #' }
 #'
+#' @details
+#' The disease component is identified using `which.max(mu)`, assuming that
+#' higher biomarker values correspond to disease. If this assumption does not
+#' hold for your dataset, results may be misleading. A warning is issued if the assumption may not hold.
+#'
 #' @examples
 #' n <- 500
 #' set.seed(123)
@@ -153,18 +158,26 @@ adjust_score <- function(data_set,
   idx_d <- which.max(mu)
   idx_c <- which.min(mu)
 
+
   mu_d <- mu[idx_d]; sigma_d <- sigma[idx_d]; pi_d <- lambda[idx_d]
   mu_c <- mu[idx_c]; sigma_c <- sigma[idx_c]; pi_c <- lambda[idx_c]
 
   # --- Posterior probability ---
-  p_disease <- function(x) {
-    d_d <- dnorm(x, mu_d, sigma_d)
-    d_c <- dnorm(x, mu_c, sigma_c)
-    p <- (pi_d * d_d) / (pi_d * d_d + pi_c * d_c + 1e-12)
-    pmin(pmax(p, 0.001), 0.999)
+  # p_disease <- function(x) {
+  #   d_d <- dnorm(x, mu_d, sigma_d)
+  #   d_c <- dnorm(x, mu_c, sigma_c)
+  #   p <- (pi_d * d_d) / (pi_d * d_d + pi_c * d_c + 1e-12)
+  #   pmin(pmax(p, 0.001), 0.999)
+  # }
+
+  #data_set$p_disease <- p_disease(biomarker_values)
+
+  data$p_disease <- p_disease_internal(data[[biomarker]], mu, sigma, lambda)
+
+  if (mu[1] > mu[2]) {
+    warning("Assumption check: lower biomarker mean identified as disease. Verify dataset.")
   }
 
-  data_set$p_disease <- p_disease(biomarker_values)
 
   # --- XGBoost model ---
   if (!is.null(confounders)) {
@@ -275,9 +288,13 @@ adjust_score <- function(data_set,
     outcome = outcome,
     train_auc = train_auc,
     cv_auc = cv_auc,
-    test_auc = test_auc,
+    #test_auc = test_auc,
     data = data_set
   )
+
+  if (validate) {
+    res$test_auc <- test_auc
+  }
 
   class(result) <- "twocutoff.adjscore"
   return(result)
