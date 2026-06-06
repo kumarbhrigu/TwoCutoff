@@ -27,7 +27,6 @@ RoxygenNote: 7.3.2
 NeedsCompilation: no
 Suggests: rmarkdown, DiagrammeR, knitr, devtools
 VignetteBuilder: knitr
-Packaged: 2026-05-05 17:32:42 UTC; bhrigu
 Author: Bhrigu Kumar Rajbongshi [aut, cre, ctb],
   Seyed Ehsan Saffari [aut, ctb],
   Nastaran Marzban [aut, ctb]
