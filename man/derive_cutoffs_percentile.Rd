@@ -8,7 +8,9 @@ derive_cutoffs_percentile(
   adjust_result,
   biomarker,
   low_thresh = 0.05,
-  high_thresh = 0.7
+  high_thresh = 0.7,
+  low_pct = 0.8,
+  high_pct = 0.2
 )
 }
 \arguments{
@@ -24,6 +26,12 @@ subjects at extreme thresholds, triggering fallback cutoffs.}
 \item{high_thresh}{Numeric, threshold for defining the high-risk group
 (default = 0.70). Very small datasets may produce too few high-risk
 subjects at extreme thresholds, triggering fallback cutoffs.}
+
+\item{low_pct}{Numeric, percentile used to derive the rule-out cutoff
+within the low-risk group (default = 0.80).}
+
+\item{high_pct}{Numeric, percentile used to derive the rule-in cutoff
+within the high-risk group (default = 0.20).}
 }
 \value{
 List with rule-out cutoff (\code{c_L}), rule-in cutoff (\code{c_H}),
@@ -42,7 +50,7 @@ rule-in, or indeterminate zones using confounder-adjusted risk scores.
   representing individuals unlikely to have disease.
         The rule-out cutoff (\eqn{c_L}) is defined as the 80th percentile
         of biomarker values within this group.
-        
+
   \item High-risk group: subjects with adjusted risk b	% \code{high_thresh}
         (default 0.70), representing individuals likely to have disease.
         The rule-in cutoff (\eqn{c_H}) is defined as the 20th percentile

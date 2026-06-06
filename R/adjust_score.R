@@ -172,7 +172,7 @@ adjust_score <- function(data_set,
 
   #data_set$p_disease <- p_disease(biomarker_values)
 
-  data$p_disease <- p_disease_internal(data[[biomarker]], mu, sigma, lambda)
+  data_set$p_disease <- p_disease_internal(data_set[[biomarker]], mu, sigma, lambda)
 
   if (mu[1] > mu[2]) {
     warning("Assumption check: lower biomarker mean identified as disease. Verify dataset.")
@@ -293,7 +293,7 @@ adjust_score <- function(data_set,
   )
 
   if (validate) {
-    res$test_auc <- test_auc
+    result$test_auc <- test_auc
   }
 
   class(result) <- "twocutoff.adjscore"

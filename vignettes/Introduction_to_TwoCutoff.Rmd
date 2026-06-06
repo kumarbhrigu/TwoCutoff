@@ -532,7 +532,7 @@ comparison <- compare_performance(
   outcome = "DISEASE"
 )
 ```
-```{r, echo = FALSE}
+```{r, echo=FALSE}
 knitr::kable(comparison, align = "c")
 ```
 ## Visualization of Two-Cutoff Classification
@@ -633,7 +633,7 @@ Key arguments include:
 
 We first visualize the percentile-based cutoff classification.
 
-```{r, fig.width=8, fig.height=6}
+```{r fig.width=8, fig.height=6}
 plot_two_cutoff(
   cutoffs_p,
   biomarker = "PTAU",
@@ -647,7 +647,7 @@ The function can also compare multiple cutoff strategies side-by-side.
 
 Below, we compare percentile-based and ROC-based cutoff methods using the same biomarker dataset.
 
-```{r, fig.width=8, fig.height=6}
+```{r fig.width=8, fig.height=6}
 # Create combined plotting object
 cut_plot <- cutoffs_p
 
@@ -729,7 +729,7 @@ Key arguments include:
 
 ### Decision Curve Analysis Example
 
-```{r, fig.width=8, fig.height=6}
+```{r fig.width=8, fig.height=6}
 dca_out <- dca_analysis(
   res,
   outcome = "DISEASE"

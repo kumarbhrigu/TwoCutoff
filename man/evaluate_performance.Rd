@@ -37,6 +37,17 @@ and compares it against the true disease labels to compute:
         Proportion of subjects classified as indeterminate
         (those with biomarker values between c_L and c_H).
 }
+
+
+Indeterminate subjects (those with biomarker values between the rule-out
+cutoff \eqn{c_L} and the rule-in cutoff \eqn{c_H}) are excluded from the
+sensitivity and specificity calculations. They do not contribute to the
+counts of true positives, true negatives, false positives, or false negatives.
+This design is intentional to reflect clinical practice, where patients in
+the gray zone are not classified as definitively diseased or non-diseased.
+As a result, sensitivity and specificity are computed only on subjects
+outside the indeterminate zone, while the proportion of indeterminate cases
+is reported separately.
 }
 \examples{
 n <- 500
@@ -58,8 +69,8 @@ DM <- rbinom(n, 1, 0.2)
 df <- data.frame(PTAU, AGE, SEX, BMI, HTN, DM, DISEASE)
 
 res <- adjust_score(
-df, 
-biomarker = "PTAU", 
+df,
+biomarker = "PTAU",
 outcome = "DISEASE",
 confounders = c("AGE","SEX","BMI","HTN","DM"))
 

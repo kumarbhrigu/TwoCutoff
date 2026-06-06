@@ -9,7 +9,8 @@ derive_cutoffs_sensspec(
   biomarker,
   outcome,
   sens_target = 0.8,
-  spec_target = 0.8
+  spec_target = 0.8,
+  loess_span = 0.35
 )
 }
 \arguments{
@@ -24,6 +25,8 @@ If missing, the outcome stored in \code{adjust_result} will be used.}
 \item{sens_target}{Numeric, target sensitivity for rule-out threshold (default = 0.80).}
 
 \item{spec_target}{Numeric, target specificity for rule-in threshold (default = 0.80).}
+
+\item{loess_span}{Numeric, smoothing parameter for LOESS regression (default = 0.35). Smaller values give more flexibility, larger values give smoother fits.}
 }
 \value{
 List with rule-out cutoff (\code{c_L}), rule-in cutoff (\code{c_H}),
@@ -43,7 +46,7 @@ rule-out, rule-in, or indeterminate zones using confounder-adjusted risk scores.
           \item Rule-in threshold (T_H): highest risk threshold with specificity ≥ \code{spec_target} (default 0.80).
         }
   \item Map thresholds back to biomarker scale by fitting a LOESS regression
-        (\code{adjusted_risk ~ biomarker}, span ≈ 0.3–0.4) and interpolating biomarker values at T_L and T_H.
+        (\code{adjusted_risk ~ biomarker}, default span = 0.35 (user-adjustable via loess_span)) and interpolating biomarker values at T_L and T_H.
   \item Classification:
         \itemize{
           \item biomarker < c_L → "Negative" (rule-out).

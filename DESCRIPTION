@@ -19,7 +19,7 @@ Description: Provides a reproducible pipeline for deriving two clinically meanin
 URL: https://github.com/kumarbhrigu/TwoCutoff, https://kumarbhrigu.github.io/TwoCutoff/
 BugReports: https://github.com/kumarbhrigu/TwoCutoff/issues
 Imports: dplyr, mixtools, stats, pROC, xgboost, ggplot2, caret, patchwork, gridExtra
-License: GPL-3
+License: MIT + file LICENSE
 Encoding: UTF-8
 LazyData: true
 Depends: R (>= 4.0.0)

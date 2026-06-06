@@ -197,6 +197,6 @@ plot_two_cutoff <- function(cutoff_result,
   invisible(tables)
 }
 
-utils::globalVariables(c("group", "biomarker"))
+utils::globalVariables(c("group", "biomarker","class_label"))
 
 
