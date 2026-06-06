@@ -69,7 +69,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Introduction to TwoCutoff</h1>
             
-            <h4 data-toc-skip class="date">2026-05-25</h4>
+            <h4 data-toc-skip class="date">2026-06-06</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/kumarbhrigu/TwoCutoff/blob/master/vignettes/Introduction_to_TwoCutoff.Rmd" class="external-link"><code>vignettes/Introduction_to_TwoCutoff.Rmd</code></a></small>
       <div class="d-none name"><code>Introduction_to_TwoCutoff.Rmd</code></div>
@@ -166,7 +166,7 @@ confounders in the risk-adjustment model.</p>
 <span> <span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">1000</span></span>
 <span></span>
 <span> <span class="co"># Set seed for reproducibility</span></span>
-<span> <span class="co">#set.seed(123)</span></span>
+<span> <span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">123</span><span class="op">)</span></span>
 <span></span>
 <span> <span class="co"># Outcome</span></span>
 <span> <span class="va">DISEASE</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">1</span>, <span class="fl">0.35</span><span class="op">)</span></span>
@@ -338,13 +338,13 @@ scores.</p>
 <span><span class="co">#&gt; Setting levels: control = 0, case = 1</span></span>
 <span><span class="co">#&gt; Setting direction: controls &lt; cases</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">data</span><span class="op">[</span>,<span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PTAU"</span>,<span class="st">"p_disease"</span>,<span class="st">"adjusted_risk"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt;       PTAU  p_disease adjusted_risk</span></span>
-<span><span class="co">#&gt; 1 19.30781 0.06080918    0.08481030</span></span>
-<span><span class="co">#&gt; 2 40.29743 0.73308935    0.79114288</span></span>
-<span><span class="co">#&gt; 3 27.32904 0.21859771    0.34421450</span></span>
-<span><span class="co">#&gt; 4 26.58366 0.19651548    0.27885172</span></span>
-<span><span class="co">#&gt; 5 15.37147 0.03019032    0.05207105</span></span>
-<span><span class="co">#&gt; 6 24.68146 0.14771764    0.12148345</span></span></code></pre></div>
+<span><span class="co">#&gt;       PTAU p_disease adjusted_risk</span></span>
+<span><span class="co">#&gt; 1 20.18486 0.1915690    0.08672015</span></span>
+<span><span class="co">#&gt; 2 27.05041 0.4768597    0.36444700</span></span>
+<span><span class="co">#&gt; 3 33.21428 0.6628730    0.51442873</span></span>
+<span><span class="co">#&gt; 4 41.00849 0.9143770    0.71096569</span></span>
+<span><span class="co">#&gt; 5 22.92667 0.2647666    0.32853094</span></span>
+<span><span class="co">#&gt; 6 24.23882 0.3673505    0.18714519</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
@@ -446,14 +446,14 @@ disease risk scores.</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">cutoffs_p</span><span class="op">$</span><span class="va">c_L</span></span>
-<span><span class="co">#&gt; [1] 14.08882</span></span>
+<span><span class="co">#&gt; [1] 16.48489</span></span>
 <span><span class="va">cutoffs_p</span><span class="op">$</span><span class="va">c_H</span></span>
-<span><span class="co">#&gt; [1] 38.17441</span></span>
+<span><span class="co">#&gt; [1] 38.54965</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">cutoffs_p</span><span class="op">$</span><span class="va">class</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Indeterminate      Negative      Positive </span></span>
-<span><span class="co">#&gt;           791            59           150</span></span></code></pre></div>
+<span><span class="co">#&gt;           756            95           149</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
@@ -611,14 +611,14 @@ risk scores.</p>
 <span><span class="co">#&gt; adjusted risk as fallback threshold.</span></span>
 <span></span>
 <span><span class="va">cutoffs_s</span><span class="op">$</span><span class="va">c_L</span></span>
-<span><span class="co">#&gt; [1] 12.68609</span></span>
+<span><span class="co">#&gt; [1] 13.64658</span></span>
 <span><span class="va">cutoffs_s</span><span class="op">$</span><span class="va">c_H</span></span>
-<span><span class="co">#&gt; [1] 50.61538</span></span>
+<span><span class="co">#&gt; [1] 48.99398</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">cutoffs_s</span><span class="op">$</span><span class="va">class</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Indeterminate      Negative      Positive </span></span>
-<span><span class="co">#&gt;           954            38             8</span></span></code></pre></div>
+<span><span class="co">#&gt;           935            53            12</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="performance-evaluation">Performance Evaluation<a class="anchor" aria-label="anchor" href="#performance-evaluation"></a>
@@ -694,11 +694,11 @@ cutoff method.</p>
 <th align="center">Percent_Indeterminate</th>
 </tr></thead>
 <tbody><tr class="odd">
-<td align="center">1</td>
-<td align="center">0.72</td>
-<td align="center">0.847</td>
-<td align="center">1</td>
-<td align="center">79.1</td>
+<td align="center">0.991</td>
+<td align="center">0.74</td>
+<td align="center">0.779</td>
+<td align="center">0.989</td>
+<td align="center">75.6</td>
 </tr></tbody>
 </table>
 <p>We can similarly evaluate the ROC-based cutoff method.</p>
@@ -716,11 +716,11 @@ cutoff method.</p>
 <th align="center">Percent_Indeterminate</th>
 </tr></thead>
 <tbody><tr class="odd">
-<td align="center">1</td>
-<td align="center">1</td>
-<td align="center">1</td>
-<td align="center">1</td>
-<td align="center">95.4</td>
+<td align="center">0.917</td>
+<td align="center">0.981</td>
+<td align="center">0.917</td>
+<td align="center">0.981</td>
+<td align="center">93.5</td>
 </tr></tbody>
 </table>
 </div>
@@ -793,8 +793,8 @@ but leave more subjects unclassified.</li>
 <col width="13%">
 <col width="13%">
 <col width="7%">
-<col width="5%">
-<col width="24%">
+<col width="7%">
+<col width="23%">
 </colgroup>
 <thead><tr class="header">
 <th align="center">Method</th>
@@ -809,23 +809,23 @@ but leave more subjects unclassified.</li>
 <tbody>
 <tr class="odd">
 <td align="center">Percentile-based</td>
-<td align="center">14.089</td>
-<td align="center">38.174</td>
-<td align="center">1</td>
-<td align="center">0.72</td>
-<td align="center">0.847</td>
-<td align="center">1</td>
-<td align="center">79.1</td>
+<td align="center">16.485</td>
+<td align="center">38.550</td>
+<td align="center">0.991</td>
+<td align="center">0.740</td>
+<td align="center">0.779</td>
+<td align="center">0.989</td>
+<td align="center">75.6</td>
 </tr>
 <tr class="even">
 <td align="center">ROC-based</td>
-<td align="center">12.686</td>
-<td align="center">50.615</td>
-<td align="center">1</td>
-<td align="center">1.00</td>
-<td align="center">1.000</td>
-<td align="center">1</td>
-<td align="center">95.4</td>
+<td align="center">13.647</td>
+<td align="center">48.994</td>
+<td align="center">0.917</td>
+<td align="center">0.981</td>
+<td align="center">0.917</td>
+<td align="center">0.981</td>
+<td align="center">93.5</td>
 </tr>
 </tbody>
 </table>
@@ -1088,12 +1088,12 @@ DCA evaluation.</li>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">dca_out</span><span class="op">$</span><span class="va">data</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   Threshold  NB_model    NB_all NB_none</span></span>
-<span><span class="co">#&gt; 1      0.01 0.3646465 0.3646465       0</span></span>
-<span><span class="co">#&gt; 2      0.02 0.3581633 0.3581633       0</span></span>
-<span><span class="co">#&gt; 3      0.03 0.3515773 0.3515464       0</span></span>
-<span><span class="co">#&gt; 4      0.04 0.3453750 0.3447917       0</span></span>
-<span><span class="co">#&gt; 5      0.05 0.3399474 0.3378947       0</span></span>
-<span><span class="co">#&gt; 6      0.06 0.3355106 0.3308511       0</span></span>
+<span><span class="co">#&gt; 1      0.01 0.3414141 0.3414141       0</span></span>
+<span><span class="co">#&gt; 2      0.02 0.3346939 0.3346939       0</span></span>
+<span><span class="co">#&gt; 3      0.03 0.3280206 0.3278351       0</span></span>
+<span><span class="co">#&gt; 4      0.04 0.3225417 0.3208333       0</span></span>
+<span><span class="co">#&gt; 5      0.05 0.3174737 0.3136842       0</span></span>
+<span><span class="co">#&gt; 6      0.06 0.3125745 0.3063830       0</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">dca_out</span><span class="op">$</span><span class="va">plot</span><span class="op">)</span></span></code></pre></div>
 <p><img src="Introduction_to_TwoCutoff_files/figure-html/unnamed-chunk-16-1.png" class="r-plt" alt="" width="768"></p>

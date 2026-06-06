@@ -54,7 +54,9 @@ rule-in, or indeterminate zones using confounder-adjusted risk scores.</p>
 <span>  <span class="va">adjust_result</span>,</span>
 <span>  <span class="va">biomarker</span>,</span>
 <span>  low_thresh <span class="op">=</span> <span class="fl">0.05</span>,</span>
-<span>  high_thresh <span class="op">=</span> <span class="fl">0.7</span></span>
+<span>  high_thresh <span class="op">=</span> <span class="fl">0.7</span>,</span>
+<span>  low_pct <span class="op">=</span> <span class="fl">0.8</span>,</span>
+<span>  high_pct <span class="op">=</span> <span class="fl">0.2</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -81,6 +83,16 @@ subjects at extreme thresholds, triggering fallback cutoffs.</p></dd>
 <dd><p>Numeric, threshold for defining the high-risk group
 (default = 0.70). Very small datasets may produce too few high-risk
 subjects at extreme thresholds, triggering fallback cutoffs.</p></dd>
+
+
+<dt id="arg-low-pct">low_pct<a class="anchor" aria-label="anchor" href="#arg-low-pct"></a></dt>
+<dd><p>Numeric, percentile used to derive the rule-out cutoff
+within the low-risk group (default = 0.80).</p></dd>
+
+
+<dt id="arg-high-pct">high_pct<a class="anchor" aria-label="anchor" href="#arg-high-pct"></a></dt>
+<dd><p>Numeric, percentile used to derive the rule-in cutoff
+within the high-risk group (default = 0.20).</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -153,11 +165,11 @@ Alzheimer's &amp; Dementia, 21:e70113.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Number of cases below low_thresh = 0.05 is too small, so fallback to 5th percentile of biomarker was used. Consider using another low_thresh value if your dataset is small.</span>
 <span class="r-in"><span><span class="va">cutoffs</span><span class="op">$</span><span class="va">c_L</span>; <span class="va">cutoffs</span><span class="op">$</span><span class="va">c_H</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 13.30872</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 38.01147</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 36.84693</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">cutoffs</span><span class="op">$</span><span class="va">class</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Indeterminate      Negative      Positive </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           386            25            89 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           373            25           102 </span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

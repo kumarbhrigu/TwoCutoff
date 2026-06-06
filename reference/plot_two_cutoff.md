@@ -111,8 +111,8 @@ DM <- rbinom(n, 1, 0.2)
 df <- data.frame(PTAU, AGE, SEX, BMI, HTN, DM, DISEASE)
 
 res <- adjust_score(
-df, 
-biomarker = "PTAU", 
+df,
+biomarker = "PTAU",
 outcome = "DISEASE",
 confounders = c("AGE","SEX","BMI","HTN","DM"))
 #> number of iterations= 704 

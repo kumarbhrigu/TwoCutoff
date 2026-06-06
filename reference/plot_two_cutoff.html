@@ -146,8 +146,8 @@ Points are colored by predicted classification.</p>
 <span class="r-in"><span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="va">PTAU</span>, <span class="va">AGE</span>, <span class="va">SEX</span>, <span class="va">BMI</span>, <span class="va">HTN</span>, <span class="va">DM</span>, <span class="va">DISEASE</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="adjust_score.html">adjust_score</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span><span class="va">df</span>, </span></span>
-<span class="r-in"><span>biomarker <span class="op">=</span> <span class="st">"PTAU"</span>, </span></span>
+<span class="r-in"><span><span class="va">df</span>,</span></span>
+<span class="r-in"><span>biomarker <span class="op">=</span> <span class="st">"PTAU"</span>,</span></span>
 <span class="r-in"><span>outcome <span class="op">=</span> <span class="st">"DISEASE"</span>,</span></span>
 <span class="r-in"><span>confounders <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"AGE"</span>,<span class="st">"SEX"</span>,<span class="st">"BMI"</span>,<span class="st">"HTN"</span>,<span class="st">"DM"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> number of iterations= 704 </span>

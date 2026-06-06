@@ -53,7 +53,13 @@ against two reference strategies: treating all patients or treating none.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">dca_analysis</span><span class="op">(</span><span class="va">adjust_result</span>, <span class="va">outcome</span>, thresholds <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0.01</span>, <span class="fl">0.6</span>, by <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">dca_analysis</span><span class="op">(</span></span>
+<span>  <span class="va">adjust_result</span>,</span>
+<span>  <span class="va">outcome</span>,</span>
+<span>  thresholds <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0.01</span>, <span class="fl">0.6</span>, by <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span>,</span>
+<span>  risk_col <span class="op">=</span> <span class="st">"adjusted_risk"</span>,</span>
+<span>  ylim_lower <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -62,7 +68,7 @@ against two reference strategies: treating all patients or treating none.</p>
 
 <dl><dt id="arg-adjust-result">adjust_result<a class="anchor" aria-label="anchor" href="#arg-adjust-result"></a></dt>
 <dd><p>Output list from <code><a href="adjust_score.html">adjust_score()</a></code>, containing
-the augmented dataset with adjusted_risk and outcome.</p></dd>
+the augmented dataset with risk scores and outcome.</p></dd>
 
 
 <dt id="arg-outcome">outcome<a class="anchor" aria-label="anchor" href="#arg-outcome"></a></dt>
@@ -71,6 +77,18 @@ the augmented dataset with adjusted_risk and outcome.</p></dd>
 
 <dt id="arg-thresholds">thresholds<a class="anchor" aria-label="anchor" href="#arg-thresholds"></a></dt>
 <dd><p>Numeric vector of risk thresholds (default = 0.01 to 0.60 by 0.01).</p></dd>
+
+
+<dt id="arg-risk-col">risk_col<a class="anchor" aria-label="anchor" href="#arg-risk-col"></a></dt>
+<dd><p>Character, name of the risk score column to use
+(default = "adjusted_risk"). Allows generalisation beyond the
+default adjusted risk output.</p></dd>
+
+
+<dt id="arg-ylim-lower">ylim_lower<a class="anchor" aria-label="anchor" href="#arg-ylim-lower"></a></dt>
+<dd><p>Numeric, lower bound for the y-axis in the decision
+curve plot. If <code>NULL</code> (default), the bound is computed
+dynamically as <code>min(NB_model, -0.05, na.rm = TRUE) - 0.01</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -118,8 +136,8 @@ the augmented dataset with adjusted_risk and outcome.</p></dd>
 <span class="r-in"><span><span class="va">DM</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">1</span>, <span class="fl">0.2</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="va">PTAU</span>, <span class="va">AGE</span>, <span class="va">SEX</span>, <span class="va">BMI</span>, <span class="va">HTN</span>, <span class="va">DM</span>, <span class="va">DISEASE</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="adjust_score.html">adjust_score</a></span><span class="op">(</span><span class="va">df</span>, </span></span>
-<span class="r-in"><span>biomarker <span class="op">=</span> <span class="st">"PTAU"</span>, </span></span>
+<span class="r-in"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="adjust_score.html">adjust_score</a></span><span class="op">(</span><span class="va">df</span>,</span></span>
+<span class="r-in"><span>biomarker <span class="op">=</span> <span class="st">"PTAU"</span>,</span></span>
 <span class="r-in"><span>outcome <span class="op">=</span> <span class="st">"DISEASE"</span>,</span></span>
 <span class="r-in"><span>confounders <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"AGE"</span>,<span class="st">"SEX"</span>,<span class="st">"BMI"</span>,<span class="st">"HTN"</span>,<span class="st">"DM"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> number of iterations= 704 </span>
@@ -133,8 +151,8 @@ the augmented dataset with adjusted_risk and outcome.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2      0.02 0.3285714 0.3285714       0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3      0.03 0.3216495 0.3216495       0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4      0.04 0.3145833 0.3145833       0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5      0.05 0.3073684 0.3073684       0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6      0.06 0.3000000 0.3000000       0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5      0.05 0.3076842 0.3073684       0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6      0.06 0.3016596 0.3000000       0</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">dca_out</span><span class="op">$</span><span class="va">plot</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="dca_analysis-1.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>

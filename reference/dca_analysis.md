@@ -8,7 +8,13 @@ patients or treating none.
 ## Usage
 
 ``` r
-dca_analysis(adjust_result, outcome, thresholds = seq(0.01, 0.6, by = 0.01))
+dca_analysis(
+  adjust_result,
+  outcome,
+  thresholds = seq(0.01, 0.6, by = 0.01),
+  risk_col = "adjusted_risk",
+  ylim_lower = NULL
+)
 ```
 
 ## Arguments
@@ -17,7 +23,7 @@ dca_analysis(adjust_result, outcome, thresholds = seq(0.01, 0.6, by = 0.01))
 
   Output list from
   [`adjust_score()`](https://kumarbhrigu.github.io/TwoCutoff/reference/adjust_score.md),
-  containing the augmented dataset with adjusted_risk and outcome.
+  containing the augmented dataset with risk scores and outcome.
 
 - outcome:
 
@@ -26,6 +32,18 @@ dca_analysis(adjust_result, outcome, thresholds = seq(0.01, 0.6, by = 0.01))
 - thresholds:
 
   Numeric vector of risk thresholds (default = 0.01 to 0.60 by 0.01).
+
+- risk_col:
+
+  Character, name of the risk score column to use (default =
+  "adjusted_risk"). Allows generalisation beyond the default adjusted
+  risk output.
+
+- ylim_lower:
+
+  Numeric, lower bound for the y-axis in the decision curve plot. If
+  `NULL` (default), the bound is computed dynamically as
+  `min(NB_model, -0.05, na.rm = TRUE) - 0.01`.
 
 ## Value
 
@@ -90,8 +108,8 @@ HTN <- rbinom(n, 1, 0.3)
 DM <- rbinom(n, 1, 0.2)
 
 df <- data.frame(PTAU, AGE, SEX, BMI, HTN, DM, DISEASE)
-res <- adjust_score(df, 
-biomarker = "PTAU", 
+res <- adjust_score(df,
+biomarker = "PTAU",
 outcome = "DISEASE",
 confounders = c("AGE","SEX","BMI","HTN","DM"))
 #> number of iterations= 704 
@@ -105,8 +123,8 @@ head(dca_out$data)
 #> 2      0.02 0.3285714 0.3285714       0
 #> 3      0.03 0.3216495 0.3216495       0
 #> 4      0.04 0.3145833 0.3145833       0
-#> 5      0.05 0.3073684 0.3073684       0
-#> 6      0.06 0.3000000 0.3000000       0
+#> 5      0.05 0.3076842 0.3073684       0
+#> 6      0.06 0.3016596 0.3000000       0
 print(dca_out$plot)
 
 ```

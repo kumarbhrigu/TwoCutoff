@@ -129,6 +129,11 @@ Finite Mixture Model (FMM)**
 - Produces an `adjusted_risk` score in \[0,1\] for each subject,
   representing the confounder-adjusted probability of disease.
 
+The disease component is identified using \`which.max(mu)\`, assuming
+that higher biomarker values correspond to disease. If this assumption
+does not hold for your dataset, results may be misleading. A warning is
+issued if the assumption may not hold.
+
 ## Examples
 
 ``` r
@@ -160,11 +165,11 @@ confounders = c("AGE","SEX","BMI","HTN","DM"), validate = TRUE)
 #> Setting levels: control = 0, case = 1
 #> Setting direction: controls < cases
 head(res$data[,c("PTAU","p_disease","adjusted_risk")])
-#>       PTAU p_disease adjusted_risk
-#> 1 21.99518 0.0010000     0.1867809
-#> 2 30.50499 0.0010000     0.2749082
-#> 3 22.24866 0.0010000     0.1990978
-#> 4 35.72397 0.0010000     0.1163557
-#> 5 47.78807 0.2297625     0.7333755
-#> 6 24.29148 0.0010000     0.2485322
+#>       PTAU    p_disease adjusted_risk
+#> 1 21.99518 3.013220e-22     0.1192439
+#> 2 30.50499 7.443839e-10     0.2046204
+#> 3 22.24866 1.057691e-21     0.1260243
+#> 4 35.72397 3.366296e-04     0.5474330
+#> 5 47.78807 9.895697e-01     0.6416051
+#> 6 24.29148 4.884413e-20     0.1675190
 ```

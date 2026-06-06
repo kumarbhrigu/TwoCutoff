@@ -10,7 +10,9 @@ derive_cutoffs_percentile(
   adjust_result,
   biomarker,
   low_thresh = 0.05,
-  high_thresh = 0.7
+  high_thresh = 0.7,
+  low_pct = 0.8,
+  high_pct = 0.2
 )
 ```
 
@@ -37,6 +39,16 @@ derive_cutoffs_percentile(
   Numeric, threshold for defining the high-risk group (default = 0.70).
   Very small datasets may produce too few high-risk subjects at extreme
   thresholds, triggering fallback cutoffs.
+
+- low_pct:
+
+  Numeric, percentile used to derive the rule-out cutoff within the
+  low-risk group (default = 0.80).
+
+- high_pct:
+
+  Numeric, percentile used to derive the rule-in cutoff within the
+  high-risk group (default = 0.20).
 
 ## Value
 
@@ -117,9 +129,9 @@ cutoffs <- derive_cutoffs_percentile(res, biomarker = "PTAU")
 #> Number of cases below low_thresh = 0.05 is too small, so fallback to 5th percentile of biomarker was used. Consider using another low_thresh value if your dataset is small.
 cutoffs$c_L; cutoffs$c_H
 #> [1] 13.30872
-#> [1] 38.01147
+#> [1] 36.84693
 table(cutoffs$class)
 #> 
 #> Indeterminate      Negative      Positive 
-#>           386            25            89 
+#>           373            25           102 
 ```

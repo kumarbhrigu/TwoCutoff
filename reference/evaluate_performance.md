@@ -45,6 +45,16 @@ and compares it against the true disease labels to compute:
 - **% in Middle Zone**: Proportion of subjects classified as
   indeterminate (those with biomarker values between c_L and c_H).
 
+Indeterminate subjects (those with biomarker values between the rule-out
+cutoff \\c_L\\ and the rule-in cutoff \\c_H\\) are excluded from the
+sensitivity and specificity calculations. They do not contribute to the
+counts of true positives, true negatives, false positives, or false
+negatives. This design is intentional to reflect clinical practice,
+where patients in the gray zone are not classified as definitively
+diseased or non-diseased. As a result, sensitivity and specificity are
+computed only on subjects outside the indeterminate zone, while the
+proportion of indeterminate cases is reported separately.
+
 ## Examples
 
 ``` r
@@ -67,8 +77,8 @@ DM <- rbinom(n, 1, 0.2)
 df <- data.frame(PTAU, AGE, SEX, BMI, HTN, DM, DISEASE)
 
 res <- adjust_score(
-df, 
-biomarker = "PTAU", 
+df,
+biomarker = "PTAU",
 outcome = "DISEASE",
 confounders = c("AGE","SEX","BMI","HTN","DM"))
 #> number of iterations= 704 
@@ -81,6 +91,6 @@ cutoffs <- derive_cutoffs_percentile(res, biomarker = "PTAU")
 
 (perf <- evaluate_performance(cutoffs, outcome = "DISEASE"))
 #>   Sensitivity Specificity   PPV NPV Percent_Indeterminate
-#> 1           1       0.532 0.753   1                  77.2
+#> 1           1         0.5 0.755   1                  74.6
 
 ```

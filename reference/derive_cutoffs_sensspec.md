@@ -12,7 +12,8 @@ derive_cutoffs_sensspec(
   biomarker,
   outcome,
   sens_target = 0.8,
-  spec_target = 0.8
+  spec_target = 0.8,
+  loess_span = 0.35
 )
 ```
 
@@ -42,6 +43,12 @@ derive_cutoffs_sensspec(
 
   Numeric, target specificity for rule-in threshold (default = 0.80).
 
+- loess_span:
+
+  Numeric, smoothing parameter for LOESS regression (default = 0.35).
+  Smaller values give more flexibility, larger values give smoother
+  fits.
+
 ## Value
 
 List with rule-out cutoff (`c_L`), rule-in cutoff (`c_H`),
@@ -63,8 +70,8 @@ classification vector, and augmented dataset.
     `spec_target` (default 0.80).
 
 - Map thresholds back to biomarker scale by fitting a LOESS regression
-  (`adjusted_risk ~ biomarker`, span ≈ 0.3–0.4) and interpolating
-  biomarker values at T_L and T_H.
+  (`adjusted_risk ~ biomarker`, default span = 0.35 (user-adjustable via
+  loess_span)) and interpolating biomarker values at T_L and T_H.
 
 - Classification:
 
@@ -124,10 +131,10 @@ cutoffs <- derive_cutoffs_sensspec(res, biomarker = "PTAU", outcome = "DISEASE")
 #> Warning: Sensitivity target not achievable -> using 5th percentile of adjusted risk as fallback threshold.
 #> Warning: Specificity target not achievable -> using 95th percentile of adjusted risk as fallback threshold.
 cutoffs$c_L; cutoffs$c_H
-#> [1] 18.68829
+#> [1] 9.467853
 #> [1] 44.06341
 table(cutoffs$class)
 #> 
 #> Indeterminate      Negative      Positive 
-#>           403            71            26 
+#>           461            13            26 
 ```

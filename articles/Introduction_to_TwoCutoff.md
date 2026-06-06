@@ -90,7 +90,7 @@ the risk-adjustment model.
  n <- 1000
 
  # Set seed for reproducibility
- #set.seed(123)
+ set.seed(123)
 
  # Outcome
  DISEASE <- rbinom(n, 1, 0.35)
@@ -260,13 +260,13 @@ res <- adjust_score(
 #> Setting levels: control = 0, case = 1
 #> Setting direction: controls < cases
 head(res$data[,c("PTAU","p_disease","adjusted_risk")])
-#>       PTAU  p_disease adjusted_risk
-#> 1 19.30781 0.06080918    0.08481030
-#> 2 40.29743 0.73308935    0.79114288
-#> 3 27.32904 0.21859771    0.34421450
-#> 4 26.58366 0.19651548    0.27885172
-#> 5 15.37147 0.03019032    0.05207105
-#> 6 24.68146 0.14771764    0.12148345
+#>       PTAU p_disease adjusted_risk
+#> 1 20.18486 0.1915690    0.08672015
+#> 2 27.05041 0.4768597    0.36444700
+#> 3 33.21428 0.6628730    0.51442873
+#> 4 41.00849 0.9143770    0.71096569
+#> 5 22.92667 0.2647666    0.32853094
+#> 6 24.23882 0.3673505    0.18714519
 ```
 
 ## Percentile-Based Cutoff Derivation
@@ -359,14 +359,14 @@ cutoffs_p <- derive_cutoffs_percentile(
 )
 
 cutoffs_p$c_L
-#> [1] 14.08882
+#> [1] 16.48489
 cutoffs_p$c_H
-#> [1] 38.17441
+#> [1] 38.54965
 
 table(cutoffs_p$class)
 #> 
 #> Indeterminate      Negative      Positive 
-#>           791            59           150
+#>           756            95           149
 ```
 
 ## ROC-Based Cutoff Derivation
@@ -517,14 +517,14 @@ cutoffs_s <- derive_cutoffs_sensspec(
 #> adjusted risk as fallback threshold.
 
 cutoffs_s$c_L
-#> [1] 12.68609
+#> [1] 13.64658
 cutoffs_s$c_H
-#> [1] 50.61538
+#> [1] 48.99398
 
 table(cutoffs_s$class)
 #> 
 #> Indeterminate      Negative      Positive 
-#>           954            38             8
+#>           935            53            12
 ```
 
 ### Performance Evaluation
@@ -595,9 +595,9 @@ perf_p <- evaluate_performance(
 )
 ```
 
-| Sensitivity | Specificity |  PPV  | NPV | Percent_Indeterminate |
-|:-----------:|:-----------:|:-----:|:---:|:---------------------:|
-|      1      |    0.72     | 0.847 |  1  |         79.1          |
+| Sensitivity | Specificity |  PPV  |  NPV  | Percent_Indeterminate |
+|:-----------:|:-----------:|:-----:|:-----:|:---------------------:|
+|    0.991    |    0.74     | 0.779 | 0.989 |         75.6          |
 
 We can similarly evaluate the ROC-based cutoff method.
 
@@ -609,9 +609,9 @@ perf_s <- evaluate_performance(
 )
 ```
 
-| Sensitivity | Specificity | PPV | NPV | Percent_Indeterminate |
-|:-----------:|:-----------:|:---:|:---:|:---------------------:|
-|      1      |      1      |  1  |  1  |         95.4          |
+| Sensitivity | Specificity |  PPV  |  NPV  | Percent_Indeterminate |
+|:-----------:|:-----------:|:-----:|:-----:|:---------------------:|
+|    0.917    |    0.981    | 0.917 | 0.981 |         93.5          |
 
 ## Comparison of Cutoff Methods
 
@@ -677,8 +677,8 @@ comparison <- compare_performance(
 
 | Method | c_L | c_H | Sensitivity | Specificity | PPV | NPV | Percent_Indeterminate |
 |:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
-| Percentile-based | 14.089 | 38.174 | 1 | 0.72 | 0.847 | 1 | 79.1 |
-| ROC-based | 12.686 | 50.615 | 1 | 1.00 | 1.000 | 1 | 95.4 |
+| Percentile-based | 16.485 | 38.550 | 0.991 | 0.740 | 0.779 | 0.989 | 75.6 |
+| ROC-based | 13.647 | 48.994 | 0.917 | 0.981 | 0.917 | 0.981 | 93.5 |
 
 ## Visualization of Two-Cutoff Classification
 
@@ -923,12 +923,12 @@ dca_out <- dca_analysis(
 
 head(dca_out$data)
 #>   Threshold  NB_model    NB_all NB_none
-#> 1      0.01 0.3646465 0.3646465       0
-#> 2      0.02 0.3581633 0.3581633       0
-#> 3      0.03 0.3515773 0.3515464       0
-#> 4      0.04 0.3453750 0.3447917       0
-#> 5      0.05 0.3399474 0.3378947       0
-#> 6      0.06 0.3355106 0.3308511       0
+#> 1      0.01 0.3414141 0.3414141       0
+#> 2      0.02 0.3346939 0.3346939       0
+#> 3      0.03 0.3280206 0.3278351       0
+#> 4      0.04 0.3225417 0.3208333       0
+#> 5      0.05 0.3174737 0.3136842       0
+#> 6      0.06 0.3125745 0.3063830       0
 
 print(dca_out$plot)
 ```

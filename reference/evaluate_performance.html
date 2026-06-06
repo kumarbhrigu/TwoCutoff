@@ -86,7 +86,16 @@ and compares it against the true disease labels to compute:</p>
 <li><p><strong>% in Middle Zone</strong>:
         Proportion of subjects classified as indeterminate
         (those with biomarker values between c_L and c_H).</p></li>
-</ul></div>
+</ul><p>Indeterminate subjects (those with biomarker values between the rule-out
+cutoff \(c_L\) and the rule-in cutoff \(c_H\)) are excluded from the
+sensitivity and specificity calculations. They do not contribute to the
+counts of true positives, true negatives, false positives, or false negatives.
+This design is intentional to reflect clinical practice, where patients in
+the gray zone are not classified as definitively diseased or non-diseased.
+As a result, sensitivity and specificity are computed only on subjects
+outside the indeterminate zone, while the proportion of indeterminate cases
+is reported separately.</p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
@@ -109,8 +118,8 @@ and compares it against the true disease labels to compute:</p>
 <span class="r-in"><span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="va">PTAU</span>, <span class="va">AGE</span>, <span class="va">SEX</span>, <span class="va">BMI</span>, <span class="va">HTN</span>, <span class="va">DM</span>, <span class="va">DISEASE</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="adjust_score.html">adjust_score</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span><span class="va">df</span>, </span></span>
-<span class="r-in"><span>biomarker <span class="op">=</span> <span class="st">"PTAU"</span>, </span></span>
+<span class="r-in"><span><span class="va">df</span>,</span></span>
+<span class="r-in"><span>biomarker <span class="op">=</span> <span class="st">"PTAU"</span>,</span></span>
 <span class="r-in"><span>outcome <span class="op">=</span> <span class="st">"DISEASE"</span>,</span></span>
 <span class="r-in"><span>confounders <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"AGE"</span>,<span class="st">"SEX"</span>,<span class="st">"BMI"</span>,<span class="st">"HTN"</span>,<span class="st">"DM"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> number of iterations= 704 </span>
@@ -123,7 +132,7 @@ and compares it against the true disease labels to compute:</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="op">(</span><span class="va">perf</span> <span class="op">&lt;-</span> <span class="fu">evaluate_performance</span><span class="op">(</span><span class="va">cutoffs</span>, outcome <span class="op">=</span> <span class="st">"DISEASE"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Sensitivity Specificity   PPV NPV Percent_Indeterminate</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1           1       0.532 0.753   1                  77.2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1           1         0.5 0.755   1                  74.6</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

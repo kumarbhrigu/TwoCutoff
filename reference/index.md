@@ -4,10 +4,6 @@
 
 - [`adjust_score()`](https://kumarbhrigu.github.io/TwoCutoff/reference/adjust_score.md)
   : Adjust biomarker score with confounder-adjusted risk model
-- [`alz_data`](https://kumarbhrigu.github.io/TwoCutoff/reference/alz_data.md)
-  : Alzheimer’s Biomarker Dataset
-- [`alz_data1`](https://kumarbhrigu.github.io/TwoCutoff/reference/alz_data1.md)
-  : Alzheimer’s Biomarker Dataset
 - [`alzheimer_data`](https://kumarbhrigu.github.io/TwoCutoff/reference/alzheimer_data.md)
   : Alzheimer’s Biomarker Dataset
 - [`compare_performance()`](https://kumarbhrigu.github.io/TwoCutoff/reference/compare_performance.md)

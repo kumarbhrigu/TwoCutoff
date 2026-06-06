@@ -55,7 +55,8 @@ rule-out, rule-in, or indeterminate zones using confounder-adjusted risk scores.
 <span>  <span class="va">biomarker</span>,</span>
 <span>  <span class="va">outcome</span>,</span>
 <span>  sens_target <span class="op">=</span> <span class="fl">0.8</span>,</span>
-<span>  spec_target <span class="op">=</span> <span class="fl">0.8</span></span>
+<span>  spec_target <span class="op">=</span> <span class="fl">0.8</span>,</span>
+<span>  loess_span <span class="op">=</span> <span class="fl">0.35</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -84,6 +85,10 @@ If missing, the outcome stored in <code>adjust_result</code> will be used.</p></
 <dt id="arg-spec-target">spec_target<a class="anchor" aria-label="anchor" href="#arg-spec-target"></a></dt>
 <dd><p>Numeric, target specificity for rule-in threshold (default = 0.80).</p></dd>
 
+
+<dt id="arg-loess-span">loess_span<a class="anchor" aria-label="anchor" href="#arg-loess-span"></a></dt>
+<dd><p>Numeric, smoothing parameter for LOESS regression (default = 0.35). Smaller values give more flexibility, larger values give smoother fits.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -97,7 +102,7 @@ If missing, the outcome stored in <code>adjust_result</code> will be used.</p></
 <li><p>Rule-in threshold (T_H): highest risk threshold with specificity ≥ <code>spec_target</code> (default 0.80).</p></li>
 </ul></li>
 <li><p>Map thresholds back to biomarker scale by fitting a LOESS regression
-        (<code>adjusted_risk ~ biomarker</code>, span ≈ 0.3–0.4) and interpolating biomarker values at T_L and T_H.</p></li>
+        (<code>adjusted_risk ~ biomarker</code>, default span = 0.35 (user-adjustable via loess_span)) and interpolating biomarker values at T_L and T_H.</p></li>
 <li><p>Classification:</p><ul><li><p>biomarker &lt; c_L → "Negative" (rule-out).</p></li>
 <li><p>biomarker &gt; c_H → "Positive" (rule-in).</p></li>
 <li><p>otherwise → "Indeterminate".</p></li>
@@ -151,12 +156,12 @@ Alzheimer's &amp; Dementia, 21:e70113.</p>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Sensitivity target not achievable -&gt; using 5th percentile of adjusted risk as fallback threshold.</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Specificity target not achievable -&gt; using 95th percentile of adjusted risk as fallback threshold.</span>
 <span class="r-in"><span><span class="va">cutoffs</span><span class="op">$</span><span class="va">c_L</span>; <span class="va">cutoffs</span><span class="op">$</span><span class="va">c_H</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 18.68829</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 9.467853</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 44.06341</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">cutoffs</span><span class="op">$</span><span class="va">class</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Indeterminate      Negative      Positive </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           403            71            26 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           461            13            26 </span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

@@ -66,10 +66,10 @@ cutoffs_r <- derive_cutoffs_sensspec(res, biomarker = "PTAU", outcome = "DISEASE
 #> Warning: Sensitivity target not achievable -> using 5th percentile of adjusted risk as fallback threshold.
 #> Warning: Specificity target not achievable -> using 95th percentile of adjusted risk as fallback threshold.
 compare_performance(cutoffs_p, cutoffs_r, outcome = "DISEASE")
-#>             Method    c_L    c_H Sensitivity Specificity   PPV   NPV
-#> 1 Percentile-based 13.309 38.011        1.00       0.532 0.753 1.000
-#> 2        ROC-based 18.688 44.063        0.84       0.931 0.808 0.944
+#>             Method    c_L    c_H Sensitivity Specificity   PPV NPV
+#> 1 Percentile-based 13.309 36.847           1       0.500 0.755   1
+#> 2        ROC-based  9.468 44.063           1       0.722 0.808   1
 #>   Percent_Indeterminate
-#> 1                  77.2
-#> 2                  80.6
+#> 1                  74.6
+#> 2                  92.2
 ```
