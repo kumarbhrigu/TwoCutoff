@@ -11,7 +11,7 @@
 #'   representing individuals unlikely to have disease.
 #'         The rule-out cutoff (\eqn{c_L}) is defined as the 80th percentile
 #'         of biomarker values within this group.
-#'         
+#'
 #'   \item High-risk group: subjects with adjusted risk b	% \code{high_thresh}
 #'         (default 0.70), representing individuals likely to have disease.
 #'         The rule-in cutoff (\eqn{c_H}) is defined as the 20th percentile
@@ -33,16 +33,21 @@
 #' (default = 0.70). Very small datasets may produce too few high-risk
 #' subjects at extreme thresholds, triggering fallback cutoffs.
 #'
+#' @param low_pct Numeric, percentile used to derive the rule-out cutoff
+#'        within the low-risk group (default = 0.80).
+#' @param high_pct Numeric, percentile used to derive the rule-in cutoff
+#'        within the high-risk group (default = 0.20).
+#'
 #' @return List with rule-out cutoff (\code{c_L}), rule-in cutoff (\code{c_H}),
 #'         classification vector, and augmented dataset.
 #'
 #' @examples
 #' n <- 500
 #' set.seed(123)
-#' 
+#'
 #' # outcome
 #' DISEASE <- rbinom(n, 1, 0.35)
-#' 
+#'
 #' # biomarker depends on disease
 #' PTAU <- rnorm(n, mean = 25 + 10 * DISEASE, sd = 8)
 #'
@@ -61,13 +66,13 @@
 #' outcome = "DISEASE",
 #' confounders = c("AGE","SEX","BMI","HTN","DM")
 #' )
-#' 
+#'
 #' cutoffs <- derive_cutoffs_percentile(res, biomarker = "PTAU")
 #' cutoffs$c_L; cutoffs$c_H
 #' table(cutoffs$class)
 #'
 #' @author Bhrigu Kumar Rajbongshi, Seyed Ehsan Saffari and Nastaran Marzban
-#' 
+#'
 #' @references
 #' Giacomucci, G., Crucitti, C., Ingannato, A., et al. (2025).
 #' *The two cut-offs approach for plasma p-tau217 in detecting Alzheimer's disease.*
@@ -76,18 +81,19 @@
 #' Hazan, J., Liu, K.Y., Isaacs, J.D., Howard, R. (2025).
 #' *Cut-points and gray zones: The challenges of integrating Alzheimer's disease plasma biomarkers into clinical practice.*
 #' Alzheimer's & Dementia, 21:e70113.
-#' 
+#'
 #' @importFrom stats quantile
 #' @importFrom dplyr case_when
-#' 
+#'
 #' @export
 derive_cutoffs_percentile <- function(adjust_result,
                                       biomarker,
                                       low_thresh = 0.05,
-                                      high_thresh = 0.70) {
+                                      high_thresh = 0.70,
+                                      low_pct = 0.80,   # NEW: user-facing argument
+                                      high_pct = 0.20) { # NEW: user-facing argument
   if (!inherits(adjust_result, "twocutoff.adjscore"))
     stop("\n adjust_result: Not an 'twocutoff.adjscore' object.\n")
-
 
   data <- adjust_result$data
 
@@ -107,7 +113,7 @@ derive_cutoffs_percentile <- function(adjust_result,
 
   # Rule-out cutoff (c_L)
   if (length(low_group) > 5) {
-    c_L <- quantile(low_group, 0.80, na.rm = TRUE)
+    c_L <- quantile(low_group, low_pct, na.rm = TRUE)   # use argument
   } else {
     c_L <- quantile(biomarker_values, 0.05, na.rm = TRUE)
     message(
@@ -119,7 +125,7 @@ derive_cutoffs_percentile <- function(adjust_result,
 
   # Rule-in cutoff (c_H)
   if (length(high_group) > 5) {
-    c_H <- quantile(high_group, 0.20, na.rm = TRUE)
+    c_H <- quantile(high_group, high_pct, na.rm = TRUE) # use argument
   } else {
     c_H <- quantile(biomarker_values, 0.95, na.rm = TRUE)
     message(
@@ -128,7 +134,7 @@ derive_cutoffs_percentile <- function(adjust_result,
       "Consider using another high_thresh value if your dataset is small."
     )
   }
-  
+
   # --- Validate cutoff ordering ---
   if (c_L >= c_H) {
     warning(
@@ -138,13 +144,14 @@ derive_cutoffs_percentile <- function(adjust_result,
   }
 
   # Classification based on cutoffs
-  classification <- case_when(
+  classification <- dplyr::case_when(
     biomarker_values < c_L ~ "Negative",
     biomarker_values > c_H ~ "Positive",
     TRUE ~ "Indeterminate"
   )
 
-  result<-list(
+  result <- list(
+    biomarker = biomarker,          # NEW: store biomarker name
     c_L = as.numeric(c_L),
     c_H = as.numeric(c_H),
     class = classification,

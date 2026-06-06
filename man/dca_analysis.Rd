@@ -4,15 +4,29 @@
 \alias{dca_analysis}
 \title{Decision Curve Analysis (DCA)}
 \usage{
-dca_analysis(adjust_result, outcome, thresholds = seq(0.01, 0.6, by = 0.01))
+dca_analysis(
+  adjust_result,
+  outcome,
+  thresholds = seq(0.01, 0.6, by = 0.01),
+  risk_col = "adjusted_risk",
+  ylim_lower = NULL
+)
 }
 \arguments{
 \item{adjust_result}{Output list from \code{adjust_score()}, containing
-the augmented dataset with adjusted_risk and outcome.}
+the augmented dataset with risk scores and outcome.}
 
 \item{outcome}{Character, name of binary disease outcome column (0/1).}
 
 \item{thresholds}{Numeric vector of risk thresholds (default = 0.01 to 0.60 by 0.01).}
+
+\item{risk_col}{Character, name of the risk score column to use
+(default = "adjusted_risk"). Allows generalisation beyond the
+default adjusted risk output.}
+
+\item{ylim_lower}{Numeric, lower bound for the y-axis in the decision
+curve plot. If \code{NULL} (default), the bound is computed
+dynamically as \code{min(NB_model, -0.05, na.rm = TRUE) - 0.01}.}
 }
 \value{
 A list with:
@@ -72,8 +86,8 @@ HTN <- rbinom(n, 1, 0.3)
 DM <- rbinom(n, 1, 0.2)
 
 df <- data.frame(PTAU, AGE, SEX, BMI, HTN, DM, DISEASE)
-res <- adjust_score(df, 
-biomarker = "PTAU", 
+res <- adjust_score(df,
+biomarker = "PTAU",
 outcome = "DISEASE",
 confounders = c("AGE","SEX","BMI","HTN","DM"))
 

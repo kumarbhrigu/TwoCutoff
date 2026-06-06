@@ -91,6 +91,11 @@ This function implements a two-stage modeling pipeline:
   \item Produces an \code{adjusted_risk} score in [0,1] for each subject,
         representing the confounder-adjusted probability of disease.
 }
+
+
+The disease component is identified using `which.max(mu)`, assuming that
+higher biomarker values correspond to disease. If this assumption does not
+hold for your dataset, results may be misleading. A warning is issued if the assumption may not hold.
 }
 \examples{
 n <- 500
