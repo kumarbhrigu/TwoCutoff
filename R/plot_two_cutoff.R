@@ -134,13 +134,13 @@ plot_two_cutoff <- function(cutoff_result,
     df_plot <- data.frame(
       biomarker = biomarker_values,
       group = ifelse(true_labels == 1, positive_label, negative_label),
-      class = class_i
+      class_label = class_i
     )
 
     title_i <- if (!is.null(panel_title)) panel_title[i] else "Two-cutoff classification"
 
     # --- ggplot ---
-    p <- ggplot(df_plot, aes(x = group, y = biomarker, color = class)) +
+    p <- ggplot(df_plot, aes(x = group, y = biomarker, color = class_label)) +
       geom_jitter(width = 0.15, alpha = point_alpha, size = 2) +
       scale_color_manual(values = c(
         Negative = "red",
@@ -164,7 +164,7 @@ plot_two_cutoff <- function(cutoff_result,
     # --- confusion table ---
     tbl <- table(
       `True group` = df_plot$group,
-      `Predicted bin` = factor(df_plot$class,
+      `Predicted bin` = factor(df_plot$class_label,
                                levels = c("Positive", "Indeterminate", "Negative"))
     )
 
@@ -197,6 +197,6 @@ plot_two_cutoff <- function(cutoff_result,
   invisible(tables)
 }
 
-utils::globalVariables(c("group", "biomarker", "class"))
+utils::globalVariables(c("group", "biomarker"))
 
 

@@ -50,12 +50,7 @@ print.twocutoff.adjscore <- function(x, ...) {
 print.cutoff.percentile <- function(x, ...) {
 
   if (!inherits(x, "cutoff.percentile"))
-    stop("\n Not an 'cutoff.percentile' object.\n")
-
-
-  # if (!is.list(x) || !all(c("c_L", "c_H", "class", "data") %in% names(x))) {
-  #   stop("\n Not a valid 'derive_cutoffs_percentile' object.\n")
-  # }
+    stop("\n Not a 'cutoff.percentile' object.\n")
 
   cat("Percentile-based Cutoff Results\n")
   cat("--------------------------------\n")
@@ -66,12 +61,11 @@ print.cutoff.percentile <- function(x, ...) {
   print(table(x$class))
 
   cat("\nSummary of biomarker values:\n")
-  biomarker_name <- setdiff(names(x$data), c("adjusted_risk", "outcome"))
-  if (length(biomarker_name) > 0) {
-    biomarker_values <- x$data[[biomarker_name[1]]]
-    cat("Range:", round(range(biomarker_values, na.rm = TRUE), 3), "\n")
-    cat("Mean:", round(mean(biomarker_values, na.rm = TRUE), 3), "\n")
-  }
+  biomarker_name <- x$biomarker
+  biomarker_values <- x$data[[biomarker_name]]
+  cat("Biomarker:", biomarker_name, "\n")
+  cat("Range:", round(range(biomarker_values, na.rm = TRUE), 3), "\n")
+  cat("Mean:", round(mean(biomarker_values, na.rm = TRUE), 3), "\n")
 
   invisible(x)
 }
@@ -101,12 +95,12 @@ print.cutoff.sensspec <- function(x, ...) {
   print(table(x$class))
 
   cat("\nSummary of biomarker values:\n")
-  biomarker_name <- setdiff(names(x$data), c("adjusted_risk", "outcome"))
-  if (length(biomarker_name) > 0) {
-    biomarker_values <- x$data[[biomarker_name[1]]]
-    cat("Range:", round(range(biomarker_values, na.rm = TRUE), 3), "\n")
-    cat("Mean:", round(mean(biomarker_values, na.rm = TRUE), 3), "\n")
-  }
+  biomarker_name <- x$biomarker
+  biomarker_values <- x$data[[biomarker_name]]
+  cat("Biomarker:", biomarker_name, "\n")
+  cat("Range:", round(range(biomarker_values, na.rm = TRUE), 3), "\n")
+  cat("Mean:", round(mean(biomarker_values, na.rm = TRUE), 3), "\n")
 
   invisible(x)
 }
+

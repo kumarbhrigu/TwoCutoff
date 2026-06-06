@@ -32,9 +32,15 @@
 #' }
 #'
 #' @param adjust_result Output list from \code{adjust_score()}, containing
-#'        the augmented dataset with adjusted_risk and outcome.
+#'        the augmented dataset with risk scores and outcome.
 #' @param outcome Character, name of binary disease outcome column (0/1).
 #' @param thresholds Numeric vector of risk thresholds (default = 0.01 to 0.60 by 0.01).
+#' @param risk_col Character, name of the risk score column to use
+#'        (default = "adjusted_risk"). Allows generalisation beyond the
+#'        default adjusted risk output.
+#' @param ylim_lower Numeric, lower bound for the y-axis in the decision
+#'        curve plot. If \code{NULL} (default), the bound is computed
+#'        dynamically as \code{min(NB_model, -0.05, na.rm = TRUE) - 0.01}.
 #'
 #' @return A list with:
 #' \itemize{
@@ -48,7 +54,7 @@
 #'
 #' # outcome
 #' DISEASE <- rbinom(n, 1, 0.35)
-#' 
+#'
 #' # biomarker depends on disease
 #' PTAU <- rnorm(n, mean = 25 + 10 * DISEASE, sd = 8)
 #'
@@ -61,11 +67,11 @@
 #'
 #' df <- data.frame(PTAU, AGE, SEX, BMI, HTN, DM, DISEASE)
 
-#' res <- adjust_score(df, 
-#' biomarker = "PTAU", 
+#' res <- adjust_score(df,
+#' biomarker = "PTAU",
 #' outcome = "DISEASE",
 #' confounders = c("AGE","SEX","BMI","HTN","DM"))
-#' 
+#'
 #' dca_out <- dca_analysis(res, outcome = "DISEASE")
 #' head(dca_out$data)
 #' print(dca_out$plot)
@@ -75,8 +81,10 @@
 #'
 #' @export
 dca_analysis <- function(adjust_result,
-                                    outcome,
-                                    thresholds = seq(0.01, 0.60, by = 0.01)) {
+                         outcome,
+                         thresholds = seq(0.01, 0.60, by = 0.01),
+                         risk_col = "adjusted_risk",
+                         ylim_lower = NULL) {
   #require(ggplot2)
   data <- adjust_result$data
 
@@ -87,7 +95,11 @@ dca_analysis <- function(adjust_result,
     stop("adjust_score() output must contain 'adjusted_risk'.")
   }
 
-  risk_scores <- data$adjusted_risk
+  if (!(risk_col %in% names(data))) {
+    stop("Risk score column '", risk_col, "' not found in dataset.")
+  }
+
+  risk_scores <- data[[risk_col]]
   true_labels <- as.numeric(data[[outcome]])
   N <- length(true_labels)
 
@@ -118,7 +130,12 @@ dca_analysis <- function(adjust_result,
     # Net benefit for treat-none = 0 (already set)
   }
 
-  # Plot decision curve
+  lower_bound <- if (is.null(ylim_lower)) {
+    min(results$NB_model, -0.05, na.rm = TRUE) - 0.01
+  } else {
+    ylim_lower
+  }
+
   p <- ggplot(results, aes(x = Threshold)) +
     geom_line(aes(y = NB_model, color = "Model"), linewidth = 1.2) +
     geom_line(aes(y = NB_all, color = "Treat All"), linetype = "dashed", linewidth = 1) +
@@ -134,12 +151,12 @@ dca_analysis <- function(adjust_result,
     theme_minimal(base_size = 13) +
     theme(
       legend.position = "right",
-      panel.grid.major = element_blank(),  # remove major gridlines
-      panel.grid.minor = element_blank(),  # remove minor gridlines
-      panel.border = element_rect(color = "black", fill = NA, linewidth = 1) # add rectangular box
-    ) + 
+      panel.grid.major = element_blank(),
+      panel.grid.minor = element_blank(),
+      panel.border = element_rect(color = "black", fill = NA, linewidth = 1)
+    ) +
     coord_cartesian(
-      ylim = c(-0.05,
+      ylim = c(lower_bound,
                max(results$NB_all, na.rm = TRUE) + 0.05)
     )
 

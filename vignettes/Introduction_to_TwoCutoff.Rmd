@@ -42,7 +42,7 @@ The diagram below shows the overall pipeline implemented in our package:
 
 ```{r, include=FALSE}
 library(TwoCutoff)
-library(devtools)
+
 ```
 
 
@@ -98,7 +98,7 @@ We demonstrate the workflow using simulated data representing an Alzheimer’s d
  n <- 1000
 
  # Set seed for reproducibility
- #set.seed(123)
+ set.seed(123)
 
  # Outcome
  DISEASE <- rbinom(n, 1, 0.35)
