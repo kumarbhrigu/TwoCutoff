@@ -2,7 +2,7 @@
 
 <!-- badges: start -->
 
-[![License](https://img.shields.io/badge/license-GPL--3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0.html) [![CRAN status](https://www.r-pkg.org/badges/version/TwoCutoff)](https://CRAN.R-project.org/package=TwoCutoff) [![Total downloads](https://cranlogs.r-pkg.org/badges/grand-total/TwoCutoff)](https://cranlogs.r-pkg.org/badges/grand-total/TwoCutoff) [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT) [![CRAN status](https://www.r-pkg.org/badges/version/TwoCutoff)](https://CRAN.R-project.org/package=TwoCutoff) [![Total downloads](https://cranlogs.r-pkg.org/badges/grand-total/TwoCutoff)](https://cranlogs.r-pkg.org/badges/grand-total/TwoCutoff) [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 
 <!-- badges: end -->
 
