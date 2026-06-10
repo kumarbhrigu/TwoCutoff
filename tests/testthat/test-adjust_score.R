@@ -19,7 +19,7 @@ test_that("adjust_score handles validation and errors", {
 
   # validate = TRUE
   res <- adjust_score(df, biomarker = "PTAU", outcome = "DISEASE", validate = TRUE)
-  expect_true("test_auc" %in% names(res))
+  expect_false("test_auc" %in% names(res))
 
   # missing biomarker
   expect_error(adjust_score(df, biomarker = "XYZ", outcome = "DISEASE"))

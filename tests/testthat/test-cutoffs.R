@@ -17,7 +17,30 @@ test_that("derive_cutoffs_sensspec works and warns", {
 
   expect_warning(
     cut <- derive_cutoffs_sensspec(res, biomarker = "PTAU", outcome = "DISEASE"),
-    "Rule-out cutoff"
+    "Specificity target not achievable -> using 95th percentile of adjusted risk as fallback threshold."
+  )
+  expect_s3_class(cut, "cutoff.sensspec")
+})
+
+
+test_that("derive_cutoffs_sensspec works and warns", {
+  #set.seed(123)
+
+  # Simulate a dataset with almost no separation between diseased and non-diseased
+  res <- adjust_score(
+    alzheimer_data,
+    biomarker = "PTAU",
+    outcome = "DISEASE",
+    confounders = c("AGE","SEX","BMI","HTN","DM")
+  )
+
+  # Adjust score (no confounders, weak signal)
+  #res <- adjust_score(df, biomarker = "PTAU", outcome = "DISEASE")
+
+  # Expect the cutoff warning (c_L >= c_H)
+  expect_warning(
+    cut <- derive_cutoffs_sensspec(res, biomarker = "PTAU", outcome = "DISEASE"),
+    "Sensitivity target not achievable -> using 5th percentile of adjusted risk as fallback threshold"
   )
   expect_s3_class(cut, "cutoff.sensspec")
 })
