@@ -15,9 +15,9 @@
 #'         (\code{adjusted_risk ~ biomarker}, default span = 0.35 (user-adjustable via loess_span)) and interpolating biomarker values at T_L and T_H.
 #'   \item Classification:
 #'         \itemize{
-#'           \item biomarker < c_L → "Negative" (rule-out).
-#'           \item biomarker > c_H → "Positive" (rule-in).
-#'           \item otherwise → "Indeterminate".
+#'           \item biomarker < c_L= "Negative" (rule-out).
+#'           \item biomarker > c_H= "Positive" (rule-in).
+#'           \item otherwise = "Indeterminate".
 #'         }
 #' }
 #'

@@ -12,14 +12,14 @@
 #'         The rule-out cutoff (\eqn{c_L}) is defined as the 80th percentile
 #'         of biomarker values within this group.
 #'
-#'   \item High-risk group: subjects with adjusted risk b	% \code{high_thresh}
+#'   \item High-risk group: subjects with adjusted risk b \code{high_thresh}
 #'         (default 0.70), representing individuals likely to have disease.
 #'         The rule-in cutoff (\eqn{c_H}) is defined as the 20th percentile
 #'         of biomarker values within this group.
 #'   \item If either group is too small, fallback cutoffs are used based on
 #'         the global biomarker distribution (5th and 95th percentiles).
-#'   \item Final classification: biomarker < \eqn{c_L} b "Negative";
-#'         biomarker > \eqn{c_H} b "Positive"; otherwise b "Indeterminate".
+#'   \item Final classification: biomarker < \eqn{c_L} "Negative";
+#'         biomarker > \eqn{c_H} "Positive"; otherwise "Indeterminate".
 #' }
 #'
 #' @param adjust_result Output list from \code{adjust_score()}, containing
