@@ -292,7 +292,7 @@ adjust_score <- function(data_set,
     data = data_set
   )
 
-  if (validate) {
+  if (isTRUE(validate)) {
     result$test_auc <- test_auc
   }
 
