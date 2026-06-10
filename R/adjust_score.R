@@ -17,9 +17,9 @@
 #'         given the biomarker value.
 #' }
 #'
-#' \strong{Stage 2: Confounder-Adjusted Risk Model (XGBoost)}
+#' \strong{Stage 2: Confounder-Adjusted Risk Model (xgboost)}
 #' \itemize{
-#'   \item Trains a binary logistic XGBoost model using predictors:
+#'   \item Trains a binary logistic xgboost model using predictors:
 #'         \code{p_disease} (from FMM) plus specified confounders.
 #'   \item Model complexity (number of boosting iterations) is selected via
 #'         cross-validation with early stopping.
@@ -41,7 +41,7 @@
 #' @param validate Logical, whether to perform a train/test split.
 #' If TRUE, model performance is evaluated on a held-out test set.
 #' Validation is only performed when confounders are provided and
-#' an XGBoost model is fitted.
+#' an xgboost model is fitted.
 #' @param test_size Numeric, proportion of data used for the test set.
 #'   Only used when \code{validate = TRUE}. Must be between 0 and 1.
 #' @param seed Integer, random seed for reproducibility of the train/test split.
@@ -49,9 +49,9 @@
 #' @return A list containing:
 #' \itemize{
 #'   \item Mixture parameters (\code{mu}, \code{sigma}, \code{lambda}).
-#'   \item Fitted XGBoost model object.
+#'   \item Fitted xgboost model object.
 #'   \item Training AUC (\code{train_auc}).
-#'   \item Cross-validated AUC from XGBoost CV (\code{cv_auc}).
+#'   \item Cross-validated AUC from xgboost CV (\code{cv_auc}).
 #'   \item Test/validation AUC on held-out data (\code{test_auc}, only if \code{validate = TRUE}).
 #'   \item Augmented dataset with columns:
 #'         \code{p_disease} (posterior probability from FMM) and
@@ -179,7 +179,7 @@ adjust_score <- function(data_set,
   }
 
 
-  # --- XGBoost model ---
+  # --- xgboost model ---
   if (!is.null(confounders)) {
 
     missing_vars <- setdiff(confounders, names(data_set))
@@ -268,10 +268,10 @@ adjust_score <- function(data_set,
     if (validate) {
       message(
         "validate = TRUE ignored because no confounders were provided; ",
-        "no XGBoost model was fitted."
+        "no xgboost model was fitted."
       )
     }
-    message("No confounders provided. adjusted_risk set equal to p_disease (no XGBoost model fitted).")
+    message("No confounders provided. adjusted_risk set equal to p_disease (no xgboost model fitted).")
     xgb_model <- NULL
     data_set$adjusted_risk <- data_set$p_disease
     train_auc <- NULL
