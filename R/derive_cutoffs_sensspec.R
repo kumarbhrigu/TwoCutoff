@@ -12,7 +12,7 @@
 #'           \item Rule-in threshold (\code{T_H}): highest risk threshold with specificity\eqn{\geq} \code{spec_target} (default 0.80).
 #'         }
 #'   \item Map thresholds back to biomarker scale by fitting a LOESS regression
-#'         (\code{adjusted_risk \eqn{\sim} biomarker}, default span = 0.35 (user-adjustable via loess_span)) and
+#'         (\code{adjusted_risk} ~ biomarker, default span = 0.35 (user-adjustable via loess_span)) and
 #'          interpolating biomarker values at \code{T_L} and \code{T_H}.
 #'   \item Classification:
 #'         \itemize{
