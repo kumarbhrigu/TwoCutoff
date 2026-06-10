@@ -9,7 +9,7 @@
 #' @format A data frame with 500 rows and 7 variables:
 #' \describe{
 #'   \item{PTAU}{\code{numeric}: Plasma p-tau biomarker concentration (pg/mL).}
-#'   \item{AGE}{\code{numeric}: Age in years (approx. 57–96).}
+#'   \item{AGE}{\code{numeric}: Age in years (approx. 57-96).}
 #'   \item{SEX}{\code{integer}: Sex (0 = Female, 1 = Male).}
 #'   \item{BMI}{\code{numeric}: Body Mass Index  (kg/m\eqn{^2}).}
 #'   \item{HTN}{\code{integer}: Hypertension status (0 = no, 1 = yes).}
@@ -19,7 +19,7 @@
 #'
 #' @details
 #' - The dataset mimics typical biomarker distributions observed in Alzheimer’s cohorts.
-#' - Covariates (AGE, SEX, BMI, HTN, DM) act as confounders in biomarker–disease associations.
+#' - Covariates (AGE, SEX, BMI, HTN, DM) act as confounders in biomarker-disease associations.
 #' - Useful for demonstrating the two-cutoff approach in biomarker classification.
 #'
 "alzheimer_data"

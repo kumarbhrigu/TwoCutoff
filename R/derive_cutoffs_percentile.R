@@ -12,7 +12,7 @@
 #'         The rule-out cutoff (\eqn{c_L}) is defined as the 80th percentile
 #'         of biomarker values within this group.
 #'
-#'   \item High-risk group: subjects with adjusted risk b \code{high_thresh}
+#'   \item High-risk group: subjects with adjusted risk greater than \code{high_thresh}
 #'         (default 0.70), representing individuals likely to have disease.
 #'         The rule-in cutoff (\eqn{c_H}) is defined as the 20th percentile
 #'         of biomarker values within this group.

@@ -21,13 +21,13 @@
 #'         (those with biomarker values between c_L and c_H).
 #' }
 #'
-#' @param cutoff_result Output list from derive_cutoffs_percentile() or
-#'        derive_cutoffs_sensspec(), containing classification vector.
+#' @param cutoff_result Output list from \code{derive_cutoffs_percentile()} or
+#'        \code{derive_cutoffs_sensspec()}, containing classification vector.
 #' @param outcome Character, name of binary disease outcome column (0/1).
 #'
 #' @details
 #' Indeterminate subjects (those with biomarker values between the rule-out
-#' cutoff \eqn{c_L} and the rule-in cutoff \eqn{c_H}) are excluded from the
+#' cutoff \code{c_L} and the rule-in cutoff \code{c_H}) are excluded from the
 #' sensitivity and specificity calculations. They do not contribute to the
 #' counts of true positives, true negatives, false positives, or false negatives.
 #' This design is intentional to reflect clinical practice, where patients in
@@ -66,7 +66,7 @@
 #' cutoffs <- derive_cutoffs_percentile(res, biomarker = "PTAU")
 #' # cutoffs <- derive_cutoffs_sensspec(res, biomarker = "PTAU")
 #'
-#' (perf <- evaluate_performance(cutoffs, outcome = "DISEASE"))
+#' perf <- evaluate_performance(cutoffs, outcome = "DISEASE")
 #'
 #'
 #' @export

@@ -20,7 +20,7 @@
 #' \strong{Implementation}
 #' \itemize{
 #'   \item Input: adjusted risk scores from \code{adjust_score()} and true disease labels.
-#'   \item Thresholds: defaults to 0.01–0.60 in steps of 0.01 (1% to 60% risk).
+#'   \item Thresholds: defaults to 0.01–0.60 in steps of 0.01 (\eqn{1\%} to \eqn{60\%} risk).
 #'   \item Strategies compared:
 #'         \itemize{
 #'           \item Model: net benefit using adjusted risk predictions.

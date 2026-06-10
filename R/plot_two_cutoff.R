@@ -23,13 +23,13 @@
 #' @details
 #' Subjects are classified as:
 #' \itemize{
-#'   \item Negative (rule-out): biomarker < c_L
-#'   \item Positive (rule-in): biomarker > c_H
-#'   \item Indeterminate: between c_L and c_H
+#'   \item Negative (rule-out): biomarker < \code{c_L}
+#'   \item Positive (rule-in): biomarker > \code{c_H}
+#'   \item Indeterminate: between \code{c_L} and \code{c_H}
 #' }
 #'
 #' The plot shows jittered biomarker values by true group, with horizontal
-#' dashed lines indicating the rule-out (c_L) and rule-in (c_H) thresholds.
+#' dashed lines indicating the rule-out (\code{c_L}) and rule-in (\code{c_H}) thresholds.
 #' Points are colored by predicted classification.
 #'
 #' @return Confusion tables for each panel (invisible).

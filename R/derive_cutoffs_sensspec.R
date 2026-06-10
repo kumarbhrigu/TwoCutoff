@@ -8,15 +8,16 @@
 #'   \item Compute ROC curve with predictor = \code{adjusted_risk} and outcome = true disease status.
 #'   \item Identify thresholds:
 #'         \itemize{
-#'           \item Rule-out threshold (T_L): lowest risk threshold with sensitivity ≥ \code{sens_target} (default 0.80).
-#'           \item Rule-in threshold (T_H): highest risk threshold with specificity ≥ \code{spec_target} (default 0.80).
+#'           \item Rule-out threshold (\code{T_L}): lowest risk threshold with sensitivity\eqn{\geq} \code{sens_target} (default 0.80).
+#'           \item Rule-in threshold (\code{T_H}): highest risk threshold with specificity\eqn{\geq} \code{spec_target} (default 0.80).
 #'         }
 #'   \item Map thresholds back to biomarker scale by fitting a LOESS regression
-#'         (\code{adjusted_risk ~ biomarker}, default span = 0.35 (user-adjustable via loess_span)) and interpolating biomarker values at T_L and T_H.
+#'         (\code{adjusted_risk \eqn{\sim} biomarker}, default span = 0.35 (user-adjustable via loess_span)) and
+#'          interpolating biomarker values at \code{T_L} and \code{T_H}.
 #'   \item Classification:
 #'         \itemize{
-#'           \item biomarker < c_L= "Negative" (rule-out).
-#'           \item biomarker > c_H= "Positive" (rule-in).
+#'           \item biomarker < \code{c_L}= "Negative" (rule-out).
+#'           \item biomarker > \code{c_H}= "Positive" (rule-in).
 #'           \item otherwise = "Indeterminate".
 #'         }
 #' }
