@@ -10,11 +10,11 @@ Authors@R: c(person(("Bhrigu Kumar"), "Rajbongshi",
 Maintainer: Bhrigu Kumar Rajbongshi <kumarbhrigu536@gmail.com>
 Description: Provides a reproducible pipeline for deriving two clinically meaningful cutoffs 
     for disease biomarkers using a unified two-stage framework. The package integrates finite
-    mixture modeling with confounder-adjusted xgboost risk prediction, followed by decision 
+    mixture modeling with risk prediction using biomarker plus clinical features, followed by decision 
     curve analysis to evaluate clinical utility. Outputs include biomarker density plots, 
     risk calibration curves, decision curves, and summary tables of diagnostic performance. 
     Designed for researchers in bio-statistics, neurology, and data science, this package
-    emphasizes reproducibility, transparency, and clinical interpretability.
+    emphasizes reproducibility, transparency, and clear clinical relevance.
 URL: https://github.com/kumarbhrigu/TwoCutoff, https://kumarbhrigu.github.io/TwoCutoff/
 BugReports: https://github.com/kumarbhrigu/TwoCutoff/issues
 Imports: dplyr, mixtools, stats, pROC, xgboost, ggplot2, caret, patchwork, gridExtra
