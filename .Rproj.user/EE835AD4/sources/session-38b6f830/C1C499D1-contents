@@ -1,0 +1,121 @@
+# test-adjust_score.R
+
+test_that("adjust_score returns correct structure", {
+  set.seed(1)
+  df <- data.frame(
+    PTAU = rnorm(100, 30, 10),
+    DISEASE = rbinom(100, 1, 0.4)
+  )
+  res <- adjust_score(df, biomarker = "PTAU", outcome = "DISEASE")
+  
+  expect_s3_class(res, "twocutoff.adjscore")
+  expect_true("p_disease" %in% names(res$data))
+  expect_true("adjusted_risk" %in% names(res$data))
+})
+
+test_that("adjust_score handles validation and errors", {
+  set.seed(4)
+  df <- data.frame(PTAU = rnorm(50), DISEASE = rbinom(50, 1, 0.5))
+  
+  # validate = TRUE
+  res <- adjust_score(df, biomarker = "PTAU", outcome = "DISEASE", validate = TRUE)
+  expect_false("test_auc" %in% names(res))
+  
+  # missing biomarker
+  expect_error(adjust_score(df, biomarker = "XYZ", outcome = "DISEASE"))
+  
+  # non-binary outcome
+  df$DISEASE <- sample(letters[1:3], 50, replace = TRUE)
+  expect_error(adjust_score(df, biomarker = "PTAU", outcome = "DISEASE"))
+})
+
+test_that("derive_cutoffs_percentile returns valid cutoffs", {
+  set.seed(2)
+  df <- data.frame(PTAU = rnorm(100, 30, 10),
+                   DISEASE = rbinom(100, 1, 0.4))
+  res <- adjust_score(df, biomarker = "PTAU", outcome = "DISEASE")
+  cut <- derive_cutoffs_percentile(res, biomarker = "PTAU")
+  
+  expect_s3_class(cut, "cutoff.percentile")
+  expect_true(cut$c_L < cut$c_H)
+})
+
+
+test_that("derive_cutoffs_sensspec works and warns", {
+  set.seed(5)
+  df <- data.frame(PTAU = rnorm(20), DISEASE = rbinom(20, 1, 0.5))
+  res <- adjust_score(df, biomarker = "PTAU", outcome = "DISEASE")
+  
+  expect_warning(
+    cut <- derive_cutoffs_sensspec(res, biomarker = "PTAU", outcome = "DISEASE"),
+    "Specificity target not achievable -> using 95th percentile of adjusted risk as fallback threshold."
+  )
+  expect_s3_class(cut, "cutoff.sensspec")
+})
+
+
+test_that("derive_cutoffs_sensspec works and warns", {
+  #set.seed(123)
+  
+  # Simulate a dataset with almost no separation between diseased and non-diseased
+  res <- adjust_score(
+    alzheimer_data,
+    biomarker = "PTAU",
+    outcome = "DISEASE",
+    confounders = c("AGE","SEX","BMI","HTN","DM")
+  )
+  
+  # Adjust score (no confounders, weak signal)
+  #res <- adjust_score(df, biomarker = "PTAU", outcome = "DISEASE")
+  
+  # Expect the cutoff warning (c_L >= c_H)
+  expect_warning(
+    cut <- derive_cutoffs_sensspec(res, biomarker = "PTAU", outcome = "DISEASE"),
+    "Sensitivity target not achievable -> using 5th percentile of adjusted risk as fallback threshold"
+  )
+  expect_s3_class(cut, "cutoff.sensspec")
+})
+
+
+#------------------------------------------------------------
+
+
+test_that("evaluate_performance returns correct metrics", {
+  set.seed(3)
+  df <- data.frame(PTAU = rnorm(20), DISEASE = rbinom(20, 1, 0.5))
+  res <- adjust_score(df, biomarker = "PTAU", outcome = "DISEASE")
+  cut <- derive_cutoffs_percentile(res, biomarker = "PTAU")
+  perf <- evaluate_performance(cut, outcome = "DISEASE")
+  
+  expect_true(all(c("Sensitivity","Specificity","PPV","NPV") %in% names(perf)))
+})
+
+
+test_that("evaluate_performance metrics are valid", {
+  res <- adjust_score(
+    alzheimer_data,
+    biomarker = "PTAU",
+    outcome = "DISEASE",
+    confounders = c("AGE","SEX","BMI","HTN","DM")
+  )
+  
+  #cutoffs <- derive_cutoffs_sensspec(res, biomarker = "PTAU", outcome = "DISEASE")
+  #res <- adjust_score(df, biomarker = "PTAU", outcome = "DISEASE")
+  
+  cut1 <- derive_cutoffs_percentile(res, biomarker = "PTAU")
+  perf1 <- evaluate_performance(cut1, outcome = "DISEASE")
+  expect_true(all(c("Sensitivity","Specificity","PPV","NPV") %in% names(perf1)))
+  expect_true(all(perf1[, c("Sensitivity","Specificity","PPV","NPV")] >= 0 &
+                    perf1[, c("Sensitivity","Specificity","PPV","NPV")] <= 1))
+  expect_true(perf1$Percent_Indeterminate >= 0 &
+                perf1$Percent_Indeterminate <= 100)
+  
+  
+  expect_warning(cut2 <- derive_cutoffs_sensspec(res, biomarker = "PTAU", outcome = "DISEASE"))
+  perf2 <- evaluate_performance(cut2, outcome = "DISEASE")
+  expect_true(all(c("Sensitivity","Specificity","PPV","NPV") %in% names(perf2)))
+  expect_true(all(perf2[, c("Sensitivity","Specificity")] >= 0 &
+                    perf2[, c("Sensitivity","Specificity")] <= 1))
+  expect_true(perf2$Percent_Indeterminate >= 0 &
+                perf2$Percent_Indeterminate <= 100)
+})

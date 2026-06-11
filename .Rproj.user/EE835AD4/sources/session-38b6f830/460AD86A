@@ -1,0 +1,26 @@
+{
+    "id": "460AD86A",
+    "path": "D:/rprojects_cdisk/rproject/TwoCutoff/R/alzheimer_data.R",
+    "project_path": "R/alzheimer_data.R",
+    "type": "r_source",
+    "hash": "0",
+    "contents": "",
+    "dirty": false,
+    "created": 1781123004995.0,
+    "source_on_save": false,
+    "relative_order": 4,
+    "properties": {
+        "source_window_id": "",
+        "Source": "Source",
+        "cursorPosition": "13,28",
+        "scrollLine": "0"
+    },
+    "folds": "",
+    "lastKnownWriteTime": 1781193996,
+    "encoding": "UTF-8",
+    "collab_server": "",
+    "source_window": "",
+    "last_content_update": 1781193996598,
+    "read_only": false,
+    "read_only_alternatives": []
+}

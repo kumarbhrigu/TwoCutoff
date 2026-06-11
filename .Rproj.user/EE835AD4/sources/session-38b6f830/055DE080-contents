@@ -1,0 +1,15 @@
+files <- list.files("man", pattern = "\\.Rd$", full.names = TRUE)
+
+for (f in files) {
+  lines <- readLines(f, warn = FALSE, encoding = "UTF-8")
+  for (i in seq_along(lines)) {
+    if (grepl("[[:cntrl:]]", lines[i])) {
+      cat("File:", f, "Line:", i, "Content:", lines[i], "\n")
+    }
+  }
+}
+
+
+pack <- "longit"
+path <- find.package(pack)
+system(paste(shQuote(file.path(R.home("bin"),"R")),"CMD","Rd2pdf",shQuote(path)))
