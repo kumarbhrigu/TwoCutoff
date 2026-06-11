@@ -99,23 +99,24 @@ If missing, the outcome stored in <code>adjust_result</code> will be used.</p></
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p><strong>Method</strong></p><ul><li><p>Compute ROC curve with predictor = <code>adjusted_risk</code> and outcome = true disease status.</p></li>
-<li><p>Identify thresholds:</p><ul><li><p>Rule-out threshold (T_L): lowest risk threshold with sensitivity ≥ <code>sens_target</code> (default 0.80).</p></li>
-<li><p>Rule-in threshold (T_H): highest risk threshold with specificity ≥ <code>spec_target</code> (default 0.80).</p></li>
+<li><p>Identify thresholds:</p><ul><li><p>Rule-out threshold (<code>T_L</code>): lowest risk threshold with sensitivity\(\geq\) <code>sens_target</code> (default 0.80).</p></li>
+<li><p>Rule-in threshold (<code>T_H</code>): highest risk threshold with specificity\(\geq\) <code>spec_target</code> (default 0.80).</p></li>
 </ul></li>
 <li><p>Map thresholds back to biomarker scale by fitting a LOESS regression
-        (<code>adjusted_risk ~ biomarker</code>, default span = 0.35 (user-adjustable via loess_span)) and interpolating biomarker values at T_L and T_H.</p></li>
-<li><p>Classification:</p><ul><li><p>biomarker &lt; c_L → "Negative" (rule-out).</p></li>
-<li><p>biomarker &gt; c_H → "Positive" (rule-in).</p></li>
-<li><p>otherwise → "Indeterminate".</p></li>
+        (<code>adjusted_risk</code> ~ biomarker, default span = 0.35 (user-adjustable via loess_span)) and
+         interpolating biomarker values at <code>T_L</code> and <code>T_H</code>.</p></li>
+<li><p>Classification:</p><ul><li><p>biomarker &lt; <code>c_L</code>= "Negative" (rule-out).</p></li>
+<li><p>biomarker &gt; <code>c_H</code>= "Positive" (rule-in).</p></li>
+<li><p>otherwise = "Indeterminate".</p></li>
 </ul></li>
 </ul></div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Giacomucci, G., Crucitti, C., Ingannato, A., et al. (2025).
-*The two cut-offs approach for plasma p-tau217 in detecting Alzheimer's disease.*
+The two cut-offs approach for plasma p-tau217 in detecting Alzheimer's disease.
 Alzheimer's &amp; Dementia: Diagnosis, Assessment &amp; Disease Monitoring, 17:e70116.</p>
 <p>Hazan, J., Liu, K.Y., Isaacs, J.D., Howard, R. (2025).
-*Cut-points and gray zones: The challenges of integrating Alzheimer's disease plasma biomarkers into clinical practice.*
+Cut-points and gray zones: The challenges of integrating Alzheimer's disease plasma biomarkers into clinical practice.
 Alzheimer's &amp; Dementia, 21:e70113.</p>
     </div>
     <div class="section level2">

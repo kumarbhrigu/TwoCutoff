@@ -75,15 +75,15 @@ Confusion tables for each panel (invisible).
 
 Subjects are classified as:
 
-- Negative (rule-out): biomarker \< c_L
+- Negative (rule-out): biomarker \< `c_L`
 
-- Positive (rule-in): biomarker \> c_H
+- Positive (rule-in): biomarker \> `c_H`
 
-- Indeterminate: between c_L and c_H
+- Indeterminate: between `c_L` and `c_H`
 
 The plot shows jittered biomarker values by true group, with horizontal
-dashed lines indicating the rule-out (c_L) and rule-in (c_H) thresholds.
-Points are colored by predicted classification.
+dashed lines indicating the rule-out (`c_L`) and rule-in (`c_H`)
+thresholds. Points are colored by predicted classification.
 
 ## Author
 

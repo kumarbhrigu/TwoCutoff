@@ -66,7 +66,7 @@ adjust_score(
 
   Logical, whether to perform a train/test split. If TRUE, model
   performance is evaluated on a held-out test set. Validation is only
-  performed when confounders are provided and an XGBoost model is
+  performed when confounders are provided and an xgboost model is
   fitted.
 
 - test_size:
@@ -84,11 +84,11 @@ A list containing:
 
 - Mixture parameters (`mu`, `sigma`, `lambda`).
 
-- Fitted XGBoost model object.
+- Fitted xgboost model object.
 
 - Training AUC (`train_auc`).
 
-- Cross-validated AUC from XGBoost CV (`cv_auc`).
+- Cross-validated AUC from xgboost CV (`cv_auc`).
 
 - Test/validation AUC on held-out data (`test_auc`, only if
   `validate = TRUE`).
@@ -98,8 +98,9 @@ A list containing:
 
 ## Details
 
-This function implements a two-stage modeling pipeline: **Stage 1:
-Finite Mixture Model (FMM)**
+This function implements a two-stage modeling pipeline:
+
+**Stage 1: Finite Mixture Model (FMM)**
 
 - Fits a 2-component Gaussian mixture model to the biomarker
   distribution using the Expectation-Maximization (EM) algorithm (up to
@@ -118,9 +119,9 @@ Finite Mixture Model (FMM)**
 - The resulting `p_disease` represents the latent probability of disease
   given the biomarker value.
 
-**Stage 2: Confounder-Adjusted Risk Model (XGBoost)**
+**Stage 2: Confounder-Adjusted Risk Model (xgboost)**
 
-- Trains a binary logistic XGBoost model using predictors: `p_disease`
+- Trains a binary logistic xgboost model using predictors: `p_disease`
   (from FMM) plus specified confounders.
 
 - Model complexity (number of boosting iterations) is selected via
@@ -129,9 +130,9 @@ Finite Mixture Model (FMM)**
 - Produces an `adjusted_risk` score in \[0,1\] for each subject,
   representing the confounder-adjusted probability of disease.
 
-The disease component is identified using \`which.max(mu)\`, assuming
-that higher biomarker values correspond to disease. If this assumption
-does not hold for your dataset, results may be misleading. A warning is
+The disease component is identified using `which.max(mu)`, assuming that
+higher biomarker values correspond to disease. If this assumption does
+not hold for your dataset, results may be misleading. A warning is
 issued if the assumption may not hold.
 
 ## Examples

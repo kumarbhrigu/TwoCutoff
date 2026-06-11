@@ -59,8 +59,8 @@ from cutoff functions (percentile-based or ROC-based).</p>
 
 
 <dl><dt id="arg-cutoff-result">cutoff_result<a class="anchor" aria-label="anchor" href="#arg-cutoff-result"></a></dt>
-<dd><p>Output list from derive_cutoffs_percentile() or
-derive_cutoffs_sensspec(), containing classification vector.</p></dd>
+<dd><p>Output list from <code><a href="derive_cutoffs_percentile.html">derive_cutoffs_percentile()</a></code> or
+<code><a href="derive_cutoffs_sensspec.html">derive_cutoffs_sensspec()</a></code>, containing classification vector.</p></dd>
 
 
 <dt id="arg-outcome">outcome<a class="anchor" aria-label="anchor" href="#arg-outcome"></a></dt>
@@ -88,7 +88,7 @@ and compares it against the true disease labels to compute:</p>
         Proportion of subjects classified as indeterminate
         (those with biomarker values between c_L and c_H).</p></li>
 </ul><p>Indeterminate subjects (those with biomarker values between the rule-out
-cutoff \(c_L\) and the rule-in cutoff \(c_H\)) are excluded from the
+cutoff <code>c_L</code> and the rule-in cutoff <code>c_H</code>) are excluded from the
 sensitivity and specificity calculations. They do not contribute to the
 counts of true positives, true negatives, false positives, or false negatives.
 This design is intentional to reflect clinical practice, where patients in
@@ -131,9 +131,7 @@ is reported separately.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Number of cases below low_thresh = 0.05 is too small, so fallback to 5th percentile of biomarker was used. Consider using another low_thresh value if your dataset is small.</span>
 <span class="r-in"><span><span class="co"># cutoffs &lt;- derive_cutoffs_sensspec(res, biomarker = "PTAU")</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="op">(</span><span class="va">perf</span> <span class="op">&lt;-</span> <span class="fu">evaluate_performance</span><span class="op">(</span><span class="va">cutoffs</span>, outcome <span class="op">=</span> <span class="st">"DISEASE"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Sensitivity Specificity   PPV NPV Percent_Indeterminate</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1           1         0.5 0.755   1                  74.6</span>
+<span class="r-in"><span><span class="va">perf</span> <span class="op">&lt;-</span> <span class="fu">evaluate_performance</span><span class="op">(</span><span class="va">cutoffs</span>, outcome <span class="op">=</span> <span class="st">"DISEASE"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

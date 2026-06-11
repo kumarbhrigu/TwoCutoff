@@ -1,7 +1,7 @@
 # Print Method for twocutoff.adjscore Objects
 
-The \`print.twocutoff.adjscore\` function provides a concise summary of
-the output from the \`adjust_score\` function. It displays mixture
+The `print.twocutoff.adjscore` function provides a concise summary of
+the output from the `adjust_score` function. It displays mixture
 parameters, cutoff values, and basic classification counts.
 
 ## Usage
@@ -15,8 +15,8 @@ print(x, ...)
 
 - x:
 
-  An object of class \`twocutoff.adjscore\`, returned by the
-  \`adjust_score\` function.
+  An object of class `twocutoff.adjscore`, returned by the
+  `adjust_score` function.
 
 - ...:
 
