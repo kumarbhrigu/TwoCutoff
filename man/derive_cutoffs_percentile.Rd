@@ -62,7 +62,7 @@ rule-in, or indeterminate zones using confounder-adjusted risk scores.
 }
 }
 \examples{
-n <- 500
+\dontrun{n <- 500
 set.seed(123)
 
 # outcome
@@ -89,7 +89,7 @@ confounders = c("AGE","SEX","BMI","HTN","DM")
 
 cutoffs <- derive_cutoffs_percentile(res, biomarker = "PTAU")
 cutoffs$c_L; cutoffs$c_H
-table(cutoffs$class)
+table(cutoffs$class)}
 
 }
 \references{

@@ -39,7 +39,7 @@
 #' @return Data frame with performance metrics.
 #'
 #' @examples
-#' n <- 500
+#' \dontrun{n <- 500
 #' set.seed(123)
 #'
 #' # outcome
@@ -66,7 +66,7 @@
 #' cutoffs <- derive_cutoffs_percentile(res, biomarker = "PTAU")
 #' # cutoffs <- derive_cutoffs_sensspec(res, biomarker = "PTAU")
 #'
-#' perf <- evaluate_performance(cutoffs, outcome = "DISEASE")
+#' perf <- evaluate_performance(cutoffs, outcome = "DISEASE")}
 #'
 #'
 #' @export

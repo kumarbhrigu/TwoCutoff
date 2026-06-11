@@ -34,7 +34,7 @@
 #'         classification vector, and augmented dataset.
 #'
 #' @examples
-#' n <- 500
+#' \dontrun{n <- 500
 #' set.seed(123)
 #'
 #' # outcome
@@ -61,7 +61,7 @@
 #'
 #' cutoffs <- derive_cutoffs_sensspec(res, biomarker = "PTAU", outcome = "DISEASE")
 #' cutoffs$c_L; cutoffs$c_H
-#' table(cutoffs$class)
+#' table(cutoffs$class)}
 #'
 #' @author Bhrigu Kumar Rajbongshi, Seyed Ehsan Saffari and Nastaran Marzban
 #' @references

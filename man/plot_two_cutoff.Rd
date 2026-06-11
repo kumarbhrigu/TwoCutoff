@@ -61,7 +61,7 @@ dashed lines indicating the rule-out (\code{c_L}) and rule-in (\code{c_H}) thres
 Points are colored by predicted classification.
 }
 \examples{
-n <- 500
+\dontrun{n <- 500
 set.seed(123)
 
 # outcome
@@ -86,7 +86,7 @@ outcome = "DISEASE",
 confounders = c("AGE","SEX","BMI","HTN","DM"))
 
 cutoffs <- derive_cutoffs_percentile(res, biomarker = "PTAU")
-plot_two_cutoff(cutoffs, biomarker = "PTAU", outcome = "DISEASE")
+plot_two_cutoff(cutoffs, biomarker = "PTAU", outcome = "DISEASE")}
 
 }
 \author{

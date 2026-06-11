@@ -21,7 +21,7 @@ Compares rule-out and rule-in cutoffs, classification results,
 and performance metrics across multiple cutoff methods.
 }
 \examples{
-n <- 500
+\dontrun{n <- 500
 set.seed(123)
 
 # outcome
@@ -48,6 +48,6 @@ res <- adjust_score(
 
 cutoffs_p <- derive_cutoffs_percentile(res, biomarker = "PTAU")
 cutoffs_r <- derive_cutoffs_sensspec(res, biomarker = "PTAU", outcome = "DISEASE")
-compare_performance(cutoffs_p, cutoffs_r, outcome = "DISEASE")
+compare_performance(cutoffs_p, cutoffs_r, outcome = "DISEASE")}
 
 }

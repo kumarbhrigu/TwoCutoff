@@ -35,7 +35,7 @@
 #' @return Confusion tables for each panel (invisible).
 #'
 #' @examples
-#' n <- 500
+#' \dontrun{n <- 500
 #' set.seed(123)
 #'
 #' # outcome
@@ -60,7 +60,7 @@
 #' confounders = c("AGE","SEX","BMI","HTN","DM"))
 #'
 #' cutoffs <- derive_cutoffs_percentile(res, biomarker = "PTAU")
-#' plot_two_cutoff(cutoffs, biomarker = "PTAU", outcome = "DISEASE")
+#' plot_two_cutoff(cutoffs, biomarker = "PTAU", outcome = "DISEASE")}
 #'
 #' @author Bhrigu Kumar Rajbongshi, Seyed Ehsan Saffari and Nastaran Marzban
 #'

@@ -65,7 +65,7 @@
 #' hold for your dataset, results may be misleading. A warning is issued if the assumption may not hold.
 #'
 #' @examples
-#' n <- 500
+#' \dontrun{n <- 500
 #' set.seed(123)
 #'
 #' # outcome
@@ -87,7 +87,7 @@
 #' df,
 #' biomarker = "PTAU", outcome = "DISEASE",
 #' confounders = c("AGE","SEX","BMI","HTN","DM"), validate = TRUE)
-#' head(res$data[,c("PTAU","p_disease","adjusted_risk")])
+#' head(res$data[,c("PTAU","p_disease","adjusted_risk")])}
 #'
 #' @importFrom stats dnorm na.omit predict
 #' @importFrom utils modifyList

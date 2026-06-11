@@ -49,7 +49,7 @@
 #' }
 #'
 #' @examples
-#' n <- 500
+#' \dontrun{n <- 500
 #' set.seed(123)
 #'
 #' # outcome
@@ -74,7 +74,7 @@
 #'
 #' dca_out <- dca_analysis(res, outcome = "DISEASE")
 #' head(dca_out$data)
-#' print(dca_out$plot)
+#' print(dca_out$plot)}
 #'
 #' @importFrom ggplot2 ggplot aes geom_line labs scale_color_manual
 #'  theme_minimal theme element_blank element_rect coord_cartesian

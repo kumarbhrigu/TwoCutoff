@@ -15,8 +15,6 @@ Description: Provides a reproducible pipeline for deriving two clinically meanin
     risk calibration curves, decision curves, and summary tables of diagnostic performance. 
     Designed for researchers in bio-statistics, neurology, and data science, this package
     emphasizes reproducibility, transparency, and clear clinical relevance.
-URL: https://github.com/kumarbhrigu/TwoCutoff, https://kumarbhrigu.github.io/TwoCutoff/
-BugReports: https://github.com/kumarbhrigu/TwoCutoff/issues
 Imports: dplyr, mixtools, stats, pROC, xgboost, ggplot2, caret, patchwork, gridExtra
 License: MIT + file LICENSE
 Encoding: UTF-8

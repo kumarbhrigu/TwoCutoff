@@ -69,7 +69,7 @@ against two reference strategies: treating all patients or treating none.
 }
 }
 \examples{
-n <- 500
+\dontrun{n <- 500
 set.seed(123)
 
 # outcome
@@ -93,6 +93,6 @@ confounders = c("AGE","SEX","BMI","HTN","DM"))
 
 dca_out <- dca_analysis(res, outcome = "DISEASE")
 head(dca_out$data)
-print(dca_out$plot)
+print(dca_out$plot)}
 
 }

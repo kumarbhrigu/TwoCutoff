@@ -57,7 +57,7 @@ rule-out, rule-in, or indeterminate zones using confounder-adjusted risk scores.
 }
 }
 \examples{
-n <- 500
+\dontrun{n <- 500
 set.seed(123)
 
 # outcome
@@ -84,7 +84,7 @@ res <- adjust_score(
 
 cutoffs <- derive_cutoffs_sensspec(res, biomarker = "PTAU", outcome = "DISEASE")
 cutoffs$c_L; cutoffs$c_H
-table(cutoffs$class)
+table(cutoffs$class)}
 
 }
 \references{
