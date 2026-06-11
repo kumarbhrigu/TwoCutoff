@@ -68,6 +68,7 @@ Function for biomarker score with confounder-adjusted risk model
 }
 \details{
 This function implements a two-stage modeling pipeline:
+
 \strong{Stage 1: Finite Mixture Model (FMM)}
 \itemize{
   \item Fits a 2-component Gaussian mixture model to the biomarker distribution

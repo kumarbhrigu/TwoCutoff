@@ -18,8 +18,6 @@
 #' }
 #'
 #' @details
-#' - The dataset mimics typical biomarker distributions observed in Alzheimer’s cohorts.
-#' - Covariates (AGE, SEX, BMI, HTN, DM) act as confounders in biomarker-disease associations.
-#' - Useful for demonstrating the two-cutoff approach in biomarker classification.
+#' The dataset mimics typical biomarker distributions observed in Alzheimer’s cohorts. Covariates (AGE, SEX, BMI, HTN, DM) act as confounders in biomarker-disease associations. Useful for demonstrating the two-cutoff approach in biomarker classification.
 #'
 "alzheimer_data"

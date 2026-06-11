@@ -66,11 +66,11 @@
 #' @author Bhrigu Kumar Rajbongshi, Seyed Ehsan Saffari and Nastaran Marzban
 #' @references
 #' Giacomucci, G., Crucitti, C., Ingannato, A., et al. (2025).
-#' *The two cut-offs approach for plasma p-tau217 in detecting Alzheimer's disease.*
+#' The two cut-offs approach for plasma p-tau217 in detecting Alzheimer's disease.
 #' Alzheimer's & Dementia: Diagnosis, Assessment & Disease Monitoring, 17:e70116.
 #'
 #' Hazan, J., Liu, K.Y., Isaacs, J.D., Howard, R. (2025).
-#' *Cut-points and gray zones: The challenges of integrating Alzheimer's disease plasma biomarkers into clinical practice.*
+#' Cut-points and gray zones: The challenges of integrating Alzheimer's disease plasma biomarkers into clinical practice.
 #' Alzheimer's & Dementia, 21:e70113.
 #'
 #' @importFrom stats loess approx cor isoreg

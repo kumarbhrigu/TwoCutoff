@@ -14,13 +14,13 @@
 #'         where \eqn{TP(t)} and \eqn{FP(t)} are counts at threshold \eqn{t}, and
 #'         \eqn{N} is the total sample size.
 #'   \item Interpretation: The model is clinically useful at thresholds where
-#'         \eqn{NB(model) > \max(NB(treat\ all), NB(treat\ none))}.
+#'         \deqn{NB(model) > \max(NB(treat\ all), NB(treat\ none))}.
 #' }
 #'
 #' \strong{Implementation}
 #' \itemize{
 #'   \item Input: adjusted risk scores from \code{adjust_score()} and true disease labels.
-#'   \item Thresholds: defaults to 0.01–0.60 in steps of 0.01 (\eqn{1\%} to \eqn{60\%} risk).
+#'   \item Thresholds: defaults to 0.01-0.60 in steps of 0.01 (\eqn{1\%} to \eqn{60\%} risk).
 #'   \item Strategies compared:
 #'         \itemize{
 #'           \item Model: net benefit using adjusted risk predictions.
