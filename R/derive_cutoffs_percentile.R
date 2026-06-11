@@ -9,17 +9,17 @@
 #'         to define clinically meaningful risk groups.
 #'   \item Low-risk group: subjects with adjusted risk < \code{low_thresh} (default 0.05),
 #'   representing individuals unlikely to have disease.
-#'         The rule-out cutoff (\eqn{c_L}) is defined as the 80th percentile
+#'         The rule-out cutoff (\code{c_L}) is defined as the 80th percentile
 #'         of biomarker values within this group.
 #'
-#'   \item High-risk group: subjects with adjusted risk b	% \code{high_thresh}
+#'   \item High-risk group: subjects with adjusted risk greater than \code{high_thresh}
 #'         (default 0.70), representing individuals likely to have disease.
-#'         The rule-in cutoff (\eqn{c_H}) is defined as the 20th percentile
+#'         The rule-in cutoff (\code{c_H}) is defined as the 20th percentile
 #'         of biomarker values within this group.
 #'   \item If either group is too small, fallback cutoffs are used based on
 #'         the global biomarker distribution (5th and 95th percentiles).
-#'   \item Final classification: biomarker < \eqn{c_L} b "Negative";
-#'         biomarker > \eqn{c_H} b "Positive"; otherwise b "Indeterminate".
+#'   \item Final classification: biomarker < \code{c_L} "Negative";
+#'         biomarker > \code{c_H} "Positive"; otherwise "Indeterminate".
 #' }
 #'
 #' @param adjust_result Output list from \code{adjust_score()}, containing
@@ -75,11 +75,11 @@
 #'
 #' @references
 #' Giacomucci, G., Crucitti, C., Ingannato, A., et al. (2025).
-#' *The two cut-offs approach for plasma p-tau217 in detecting Alzheimer's disease.*
+#' The two cut-offs approach for plasma p-tau217 in detecting Alzheimer's disease.
 #' Alzheimer's & Dementia: Diagnosis, Assessment & Disease Monitoring, 17:e70116.
 #'
 #' Hazan, J., Liu, K.Y., Isaacs, J.D., Howard, R. (2025).
-#' *Cut-points and gray zones: The challenges of integrating Alzheimer's disease plasma biomarkers into clinical practice.*
+#' Cut-points and gray zones: The challenges of integrating Alzheimer's disease plasma biomarkers into clinical practice.
 #' Alzheimer's & Dementia, 21:e70113.
 #'
 #' @importFrom stats quantile

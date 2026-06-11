@@ -43,7 +43,7 @@ Can override default settings such as \code{max_depth = 3}, \code{eta = 0.05},
 \item{validate}{Logical, whether to perform a train/test split.
 If TRUE, model performance is evaluated on a held-out test set.
 Validation is only performed when confounders are provided and
-an XGBoost model is fitted.}
+an xgboost model is fitted.}
 
 \item{test_size}{Numeric, proportion of data used for the test set.
 Only used when \code{validate = TRUE}. Must be between 0 and 1.}
@@ -54,9 +54,9 @@ Only used when \code{validate = TRUE}. Must be between 0 and 1.}
 A list containing:
 \itemize{
   \item Mixture parameters (\code{mu}, \code{sigma}, \code{lambda}).
-  \item Fitted XGBoost model object.
+  \item Fitted xgboost model object.
   \item Training AUC (\code{train_auc}).
-  \item Cross-validated AUC from XGBoost CV (\code{cv_auc}).
+  \item Cross-validated AUC from xgboost CV (\code{cv_auc}).
   \item Test/validation AUC on held-out data (\code{test_auc}, only if \code{validate = TRUE}).
   \item Augmented dataset with columns:
         \code{p_disease} (posterior probability from FMM) and
@@ -68,6 +68,7 @@ Function for biomarker score with confounder-adjusted risk model
 }
 \details{
 This function implements a two-stage modeling pipeline:
+
 \strong{Stage 1: Finite Mixture Model (FMM)}
 \itemize{
   \item Fits a 2-component Gaussian mixture model to the biomarker distribution
@@ -82,9 +83,9 @@ This function implements a two-stage modeling pipeline:
         given the biomarker value.
 }
 
-\strong{Stage 2: Confounder-Adjusted Risk Model (XGBoost)}
+\strong{Stage 2: Confounder-Adjusted Risk Model (xgboost)}
 \itemize{
-  \item Trains a binary logistic XGBoost model using predictors:
+  \item Trains a binary logistic xgboost model using predictors:
         \code{p_disease} (from FMM) plus specified confounders.
   \item Model complexity (number of boosting iterations) is selected via
         cross-validation with early stopping.
@@ -93,7 +94,7 @@ This function implements a two-stage modeling pipeline:
 }
 
 
-The disease component is identified using `which.max(mu)`, assuming that
+The disease component is identified using \code{which.max(mu)}, assuming that
 higher biomarker values correspond to disease. If this assumption does not
 hold for your dataset, results may be misleading. A warning is issued if the assumption may not hold.
 }

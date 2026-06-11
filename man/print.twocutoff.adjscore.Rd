@@ -7,7 +7,7 @@
 \method{print}{twocutoff.adjscore}(x, ...)
 }
 \arguments{
-\item{x}{An object of class `twocutoff.adjscore`, returned by the `adjust_score` function.}
+\item{x}{An object of class \code{twocutoff.adjscore}, returned by the \code{adjust_score} function.}
 
 \item{...}{Additional arguments (not used).}
 }
@@ -15,7 +15,7 @@
 The object is returned invisibly after printing a summary.
 }
 \description{
-The `print.twocutoff.adjscore` function provides a concise summary of the output
-from the `adjust_score` function. It displays mixture parameters, cutoff values,
+The \code{print.twocutoff.adjscore} function provides a concise summary of the output
+from the \code{adjust_score} function. It displays mixture parameters, cutoff values,
 and basic classification counts.
 }

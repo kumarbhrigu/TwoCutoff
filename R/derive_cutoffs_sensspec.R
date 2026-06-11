@@ -8,16 +8,17 @@
 #'   \item Compute ROC curve with predictor = \code{adjusted_risk} and outcome = true disease status.
 #'   \item Identify thresholds:
 #'         \itemize{
-#'           \item Rule-out threshold (T_L): lowest risk threshold with sensitivity ≥ \code{sens_target} (default 0.80).
-#'           \item Rule-in threshold (T_H): highest risk threshold with specificity ≥ \code{spec_target} (default 0.80).
+#'           \item Rule-out threshold (\code{T_L}): lowest risk threshold with sensitivity\eqn{\geq} \code{sens_target} (default 0.80).
+#'           \item Rule-in threshold (\code{T_H}): highest risk threshold with specificity\eqn{\geq} \code{spec_target} (default 0.80).
 #'         }
 #'   \item Map thresholds back to biomarker scale by fitting a LOESS regression
-#'         (\code{adjusted_risk ~ biomarker}, default span = 0.35 (user-adjustable via loess_span)) and interpolating biomarker values at T_L and T_H.
+#'         (\code{adjusted_risk} ~ biomarker, default span = 0.35 (user-adjustable via loess_span)) and
+#'          interpolating biomarker values at \code{T_L} and \code{T_H}.
 #'   \item Classification:
 #'         \itemize{
-#'           \item biomarker < c_L → "Negative" (rule-out).
-#'           \item biomarker > c_H → "Positive" (rule-in).
-#'           \item otherwise → "Indeterminate".
+#'           \item biomarker < \code{c_L}= "Negative" (rule-out).
+#'           \item biomarker > \code{c_H}= "Positive" (rule-in).
+#'           \item otherwise = "Indeterminate".
 #'         }
 #' }
 #'
@@ -65,11 +66,11 @@
 #' @author Bhrigu Kumar Rajbongshi, Seyed Ehsan Saffari and Nastaran Marzban
 #' @references
 #' Giacomucci, G., Crucitti, C., Ingannato, A., et al. (2025).
-#' *The two cut-offs approach for plasma p-tau217 in detecting Alzheimer's disease.*
+#' The two cut-offs approach for plasma p-tau217 in detecting Alzheimer's disease.
 #' Alzheimer's & Dementia: Diagnosis, Assessment & Disease Monitoring, 17:e70116.
 #'
 #' Hazan, J., Liu, K.Y., Isaacs, J.D., Howard, R. (2025).
-#' *Cut-points and gray zones: The challenges of integrating Alzheimer's disease plasma biomarkers into clinical practice.*
+#' Cut-points and gray zones: The challenges of integrating Alzheimer's disease plasma biomarkers into clinical practice.
 #' Alzheimer's & Dementia, 21:e70113.
 #'
 #' @importFrom stats loess approx cor isoreg
