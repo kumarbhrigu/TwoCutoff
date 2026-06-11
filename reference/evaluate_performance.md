@@ -13,8 +13,11 @@ evaluate_performance(cutoff_result, outcome)
 
 - cutoff_result:
 
-  Output list from derive_cutoffs_percentile() or
-  derive_cutoffs_sensspec(), containing classification vector.
+  Output list from
+  [`derive_cutoffs_percentile()`](https://kumarbhrigu.github.io/TwoCutoff/reference/derive_cutoffs_percentile.md)
+  or
+  [`derive_cutoffs_sensspec()`](https://kumarbhrigu.github.io/TwoCutoff/reference/derive_cutoffs_sensspec.md),
+  containing classification vector.
 
 - outcome:
 
@@ -46,7 +49,7 @@ and compares it against the true disease labels to compute:
   indeterminate (those with biomarker values between c_L and c_H).
 
 Indeterminate subjects (those with biomarker values between the rule-out
-cutoff \\c_L\\ and the rule-in cutoff \\c_H\\) are excluded from the
+cutoff `c_L` and the rule-in cutoff `c_H`) are excluded from the
 sensitivity and specificity calculations. They do not contribute to the
 counts of true positives, true negatives, false positives, or false
 negatives. This design is intentional to reflect clinical practice,
@@ -89,8 +92,6 @@ cutoffs <- derive_cutoffs_percentile(res, biomarker = "PTAU")
 #> Number of cases below low_thresh = 0.05 is too small, so fallback to 5th percentile of biomarker was used. Consider using another low_thresh value if your dataset is small.
 # cutoffs <- derive_cutoffs_sensspec(res, biomarker = "PTAU")
 
-(perf <- evaluate_performance(cutoffs, outcome = "DISEASE"))
-#>   Sensitivity Specificity   PPV NPV Percent_Indeterminate
-#> 1           1         0.5 0.755   1                  74.6
+perf <- evaluate_performance(cutoffs, outcome = "DISEASE")
 
 ```

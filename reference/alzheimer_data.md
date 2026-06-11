@@ -22,7 +22,7 @@ A data frame with 500 rows and 7 variables:
 
 - AGE:
 
-  `numeric`: Age in years (approx. 57–96).
+  `numeric`: Age in years (approx. 57-96).
 
 - SEX:
 
@@ -46,7 +46,7 @@ A data frame with 500 rows and 7 variables:
 
 ## Details
 
-\- The dataset mimics typical biomarker distributions observed in
-Alzheimer’s cohorts. - Covariates (AGE, SEX, BMI, HTN, DM) act as
-confounders in biomarker–disease associations. - Useful for
-demonstrating the two-cutoff approach in biomarker classification.
+The dataset mimics typical biomarker distributions observed in
+Alzheimer’s cohorts. Covariates (AGE, SEX, BMI, HTN, DM) act as
+confounders in biomarker-disease associations. Useful for demonstrating
+the two-cutoff approach in biomarker classification.

@@ -107,9 +107,9 @@ dynamically as <code>min(NB_model, -0.05, na.rm = TRUE) - 0.01</code>.</p></dd>
         where \(TP(t)\) and \(FP(t)\) are counts at threshold \(t\), and
         \(N\) is the total sample size.</p></li>
 <li><p>Interpretation: The model is clinically useful at thresholds where
-        \(NB(model) &gt; \max(NB(treat\ all), NB(treat\ none))\).</p></li>
+        $$NB(model) &gt; \max(NB(treat\ all), NB(treat\ none))$$.</p></li>
 </ul><p><strong>Implementation</strong></p><ul><li><p>Input: adjusted risk scores from <code><a href="adjust_score.html">adjust_score()</a></code> and true disease labels.</p></li>
-<li><p>Thresholds: defaults to 0.01–0.60 in steps of 0.01 (1<!-- % to 60% risk). --></p></li>
+<li><p>Thresholds: defaults to 0.01-0.60 in steps of 0.01 (\(1\%\) to \(60\%\) risk).</p></li>
 <li><p>Strategies compared:</p><ul><li><p>Model: net benefit using adjusted risk predictions.</p></li>
 <li><p>Treat All: assume all subjects are positive.</p></li>
 <li><p>Treat None: assume all subjects are negative.</p></li>

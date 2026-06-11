@@ -63,34 +63,34 @@ classification vector, and augmented dataset.
 
 - Identify thresholds:
 
-  - Rule-out threshold (T_L): lowest risk threshold with sensitivity ≥
-    `sens_target` (default 0.80).
+  - Rule-out threshold (`T_L`): lowest risk threshold with
+    sensitivity\\\geq\\ `sens_target` (default 0.80).
 
-  - Rule-in threshold (T_H): highest risk threshold with specificity ≥
-    `spec_target` (default 0.80).
+  - Rule-in threshold (`T_H`): highest risk threshold with
+    specificity\\\geq\\ `spec_target` (default 0.80).
 
 - Map thresholds back to biomarker scale by fitting a LOESS regression
-  (`adjusted_risk ~ biomarker`, default span = 0.35 (user-adjustable via
-  loess_span)) and interpolating biomarker values at T_L and T_H.
+  (`adjusted_risk` ~ biomarker, default span = 0.35 (user-adjustable via
+  loess_span)) and interpolating biomarker values at `T_L` and `T_H`.
 
 - Classification:
 
-  - biomarker \< c_L → "Negative" (rule-out).
+  - biomarker \< `c_L`= "Negative" (rule-out).
 
-  - biomarker \> c_H → "Positive" (rule-in).
+  - biomarker \> `c_H`= "Positive" (rule-in).
 
-  - otherwise → "Indeterminate".
+  - otherwise = "Indeterminate".
 
 ## References
 
-Giacomucci, G., Crucitti, C., Ingannato, A., et al. (2025). \*The two
-cut-offs approach for plasma p-tau217 in detecting Alzheimer's
-disease.\* Alzheimer's & Dementia: Diagnosis, Assessment & Disease
-Monitoring, 17:e70116.
+Giacomucci, G., Crucitti, C., Ingannato, A., et al. (2025). The two
+cut-offs approach for plasma p-tau217 in detecting Alzheimer's disease.
+Alzheimer's & Dementia: Diagnosis, Assessment & Disease Monitoring,
+17:e70116.
 
-Hazan, J., Liu, K.Y., Isaacs, J.D., Howard, R. (2025). \*Cut-points and
+Hazan, J., Liu, K.Y., Isaacs, J.D., Howard, R. (2025). Cut-points and
 gray zones: The challenges of integrating Alzheimer's disease plasma
-biomarkers into clinical practice.\* Alzheimer's & Dementia, 21:e70113.
+biomarkers into clinical practice. Alzheimer's & Dementia, 21:e70113.
 
 ## Author
 

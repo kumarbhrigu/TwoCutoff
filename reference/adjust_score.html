@@ -110,7 +110,7 @@ Can override default settings such as <code>max_depth = 3</code>, <code>eta = 0.
 <dd><p>Logical, whether to perform a train/test split.
 If TRUE, model performance is evaluated on a held-out test set.
 Validation is only performed when confounders are provided and
-an XGBoost model is fitted.</p></dd>
+an xgboost model is fitted.</p></dd>
 
 
 <dt id="arg-test-size">test_size<a class="anchor" aria-label="anchor" href="#arg-test-size"></a></dt>
@@ -125,9 +125,9 @@ Only used when <code>validate = TRUE</code>. Must be between 0 and 1.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A list containing:</p><ul><li><p>Mixture parameters (<code>mu</code>, <code>sigma</code>, <code>lambda</code>).</p></li>
-<li><p>Fitted XGBoost model object.</p></li>
+<li><p>Fitted xgboost model object.</p></li>
 <li><p>Training AUC (<code>train_auc</code>).</p></li>
-<li><p>Cross-validated AUC from XGBoost CV (<code>cv_auc</code>).</p></li>
+<li><p>Cross-validated AUC from xgboost CV (<code>cv_auc</code>).</p></li>
 <li><p>Test/validation AUC on held-out data (<code>test_auc</code>, only if <code>validate = TRUE</code>).</p></li>
 <li><p>Augmented dataset with columns:
         <code>p_disease</code> (posterior probability from FMM) and
@@ -135,8 +135,8 @@ Only used when <code>validate = TRUE</code>. Must be between 0 and 1.</p></dd>
 </ul></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>This function implements a two-stage modeling pipeline:
-<strong>Stage 1: Finite Mixture Model (FMM)</strong></p><ul><li><p>Fits a 2-component Gaussian mixture model to the biomarker distribution
+    <p>This function implements a two-stage modeling pipeline:</p>
+<p><strong>Stage 1: Finite Mixture Model (FMM)</strong></p><ul><li><p>Fits a 2-component Gaussian mixture model to the biomarker distribution
         using the Expectation-Maximization (EM) algorithm
         (up to <code>maxit</code> iterations, tolerance <code>epsilon</code>).</p></li>
 <li><p>Estimates component means (\(\mu_1, \mu_2\)), standard deviations
@@ -146,13 +146,13 @@ Only used when <code>validate = TRUE</code>. Must be between 0 and 1.</p></dd>
         where \(N(x|\mu,\sigma)\) is the Gaussian density.</p></li>
 <li><p>The resulting <code>p_disease</code> represents the latent probability of disease
         given the biomarker value.</p></li>
-</ul><p><strong>Stage 2: Confounder-Adjusted Risk Model (XGBoost)</strong></p><ul><li><p>Trains a binary logistic XGBoost model using predictors:
+</ul><p><strong>Stage 2: Confounder-Adjusted Risk Model (xgboost)</strong></p><ul><li><p>Trains a binary logistic xgboost model using predictors:
         <code>p_disease</code> (from FMM) plus specified confounders.</p></li>
 <li><p>Model complexity (number of boosting iterations) is selected via
         cross-validation with early stopping.</p></li>
 <li><p>Produces an <code>adjusted_risk</code> score in [0,1] for each subject,
         representing the confounder-adjusted probability of disease.</p></li>
-</ul><p>The disease component is identified using `which.max(mu)`, assuming that
+</ul><p>The disease component is identified using <code>which.max(mu)</code>, assuming that
 higher biomarker values correspond to disease. If this assumption does not
 hold for your dataset, results may be misleading. A warning is issued if the assumption may not hold.</p>
     </div>

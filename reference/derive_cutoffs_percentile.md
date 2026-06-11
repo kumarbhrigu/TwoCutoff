@@ -65,30 +65,30 @@ classification vector, and augmented dataset.
 
 - Low-risk group: subjects with adjusted risk \< `low_thresh` (default
   0.05), representing individuals unlikely to have disease. The rule-out
-  cutoff (\\c_L\\) is defined as the 80th percentile of biomarker values
+  cutoff (`c_L`) is defined as the 80th percentile of biomarker values
   within this group.
 
-- High-risk group: subjects with adjusted risk b (default 0.70),
-  representing individuals likely to have disease. The rule-in cutoff
-  (\\c_H\\) is defined as the 20th percentile of biomarker values within
-  this group.
+- High-risk group: subjects with adjusted risk greater than
+  `high_thresh` (default 0.70), representing individuals likely to have
+  disease. The rule-in cutoff (`c_H`) is defined as the 20th percentile
+  of biomarker values within this group.
 
 - If either group is too small, fallback cutoffs are used based on the
   global biomarker distribution (5th and 95th percentiles).
 
-- Final classification: biomarker \< \\c_L\\ b "Negative"; biomarker \>
-  \\c_H\\ b "Positive"; otherwise b "Indeterminate".
+- Final classification: biomarker \< `c_L` "Negative"; biomarker \>
+  `c_H` "Positive"; otherwise "Indeterminate".
 
 ## References
 
-Giacomucci, G., Crucitti, C., Ingannato, A., et al. (2025). \*The two
-cut-offs approach for plasma p-tau217 in detecting Alzheimer's
-disease.\* Alzheimer's & Dementia: Diagnosis, Assessment & Disease
-Monitoring, 17:e70116.
+Giacomucci, G., Crucitti, C., Ingannato, A., et al. (2025). The two
+cut-offs approach for plasma p-tau217 in detecting Alzheimer's disease.
+Alzheimer's & Dementia: Diagnosis, Assessment & Disease Monitoring,
+17:e70116.
 
-Hazan, J., Liu, K.Y., Isaacs, J.D., Howard, R. (2025). \*Cut-points and
+Hazan, J., Liu, K.Y., Isaacs, J.D., Howard, R. (2025). Cut-points and
 gray zones: The challenges of integrating Alzheimer's disease plasma
-biomarkers into clinical practice.\* Alzheimer's & Dementia, 21:e70113.
+biomarkers into clinical practice. Alzheimer's & Dementia, 21:e70113.
 
 ## Author
 

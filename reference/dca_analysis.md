@@ -67,7 +67,7 @@ A list with:
   are counts at threshold \\t\\, and \\N\\ is the total sample size.
 
 - Interpretation: The model is clinically useful at thresholds where
-  \\NB(model) \> \max(NB(treat\\ all), NB(treat\\ none))\\.
+  \$\$NB(model) \> \max(NB(treat\\ all), NB(treat\\ none))\$\$.
 
 **Implementation**
 
@@ -75,7 +75,8 @@ A list with:
   [`adjust_score()`](https://kumarbhrigu.github.io/TwoCutoff/reference/adjust_score.md)
   and true disease labels.
 
-- Thresholds: defaults to 0.01–0.60 in steps of 0.01 (1
+- Thresholds: defaults to 0.01-0.60 in steps of 0.01 (\\1\\\\ to
+  \\60\\\\ risk).
 
 - Strategies compared:
 

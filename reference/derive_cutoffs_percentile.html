@@ -107,24 +107,24 @@ within the high-risk group (default = 0.20).</p></dd>
         to define clinically meaningful risk groups.</p></li>
 <li><p>Low-risk group: subjects with adjusted risk &lt; <code>low_thresh</code> (default 0.05),
   representing individuals unlikely to have disease.
-        The rule-out cutoff (\(c_L\)) is defined as the 80th percentile
+        The rule-out cutoff (<code>c_L</code>) is defined as the 80th percentile
         of biomarker values within this group.</p></li>
-<li><p>High-risk group: subjects with adjusted risk b	<!-- % \code{high_thresh} -->
+<li><p>High-risk group: subjects with adjusted risk greater than <code>high_thresh</code>
         (default 0.70), representing individuals likely to have disease.
-        The rule-in cutoff (\(c_H\)) is defined as the 20th percentile
+        The rule-in cutoff (<code>c_H</code>) is defined as the 20th percentile
         of biomarker values within this group.</p></li>
 <li><p>If either group is too small, fallback cutoffs are used based on
         the global biomarker distribution (5th and 95th percentiles).</p></li>
-<li><p>Final classification: biomarker &lt; \(c_L\) b "Negative";
-        biomarker &gt; \(c_H\) b "Positive"; otherwise b "Indeterminate".</p></li>
+<li><p>Final classification: biomarker &lt; <code>c_L</code> "Negative";
+        biomarker &gt; <code>c_H</code> "Positive"; otherwise "Indeterminate".</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Giacomucci, G., Crucitti, C., Ingannato, A., et al. (2025).
-*The two cut-offs approach for plasma p-tau217 in detecting Alzheimer's disease.*
+The two cut-offs approach for plasma p-tau217 in detecting Alzheimer's disease.
 Alzheimer's &amp; Dementia: Diagnosis, Assessment &amp; Disease Monitoring, 17:e70116.</p>
 <p>Hazan, J., Liu, K.Y., Isaacs, J.D., Howard, R. (2025).
-*Cut-points and gray zones: The challenges of integrating Alzheimer's disease plasma biomarkers into clinical practice.*
+Cut-points and gray zones: The challenges of integrating Alzheimer's disease plasma biomarkers into clinical practice.
 Alzheimer's &amp; Dementia, 21:e70113.</p>
     </div>
     <div class="section level2">
