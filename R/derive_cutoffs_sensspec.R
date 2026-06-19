@@ -34,7 +34,7 @@
 #'         classification vector, and augmented dataset.
 #'
 #' @examples
-#' \dontrun{n <- 500
+#' \donttest{n <- 500
 #' set.seed(123)
 #'
 #' # outcome

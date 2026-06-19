@@ -61,7 +61,7 @@ dashed lines indicating the rule-out (\code{c_L}) and rule-in (\code{c_H}) thres
 Points are colored by predicted classification.
 }
 \examples{
-\dontrun{n <- 500
+\donttest{n <- 500
 set.seed(123)
 
 # outcome

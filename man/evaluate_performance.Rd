@@ -50,7 +50,7 @@ outside the indeterminate zone, while the proportion of indeterminate cases
 is reported separately.
 }
 \examples{
-\dontrun{n <- 500
+\donttest{n <- 500
 set.seed(123)
 
 # outcome

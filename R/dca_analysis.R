@@ -49,7 +49,7 @@
 #' }
 #'
 #' @examples
-#' \dontrun{n <- 500
+#' \donttest{n <- 200
 #' set.seed(123)
 #'
 #' # outcome

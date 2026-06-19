@@ -9,7 +9,10 @@
 \arguments{
 \item{x}{An object returned by \code{derive_cutoffs_percentile()}.}
 
-\item{...}{Additional arguments (ignored).}
+\item{...}{Additional arguments (ignored)}
+}
+\value{
+Returns print output for the mentioned object
 }
 \description{
 Provides a concise summary of percentile-based cutoff results.

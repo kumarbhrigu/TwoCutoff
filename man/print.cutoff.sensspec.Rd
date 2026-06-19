@@ -11,6 +11,9 @@
 
 \item{...}{Additional arguments (ignored).}
 }
+\value{
+Returns print output for the mentioned object
+}
 \description{
 Provides a concise summary of ROC-based cutoff results.
 }

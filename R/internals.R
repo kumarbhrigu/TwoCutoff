@@ -43,7 +43,8 @@ print.twocutoff.adjscore <- function(x, ...) {
 #' Provides a concise summary of percentile-based cutoff results.
 #'
 #' @param x An object returned by \code{derive_cutoffs_percentile()}.
-#' @param ... Additional arguments (ignored).
+#' @param ... Additional arguments (ignored)
+#' @return Returns print output for the mentioned object
 #' @rdname print.cutoff.percentile
 #' @method print cutoff.percentile
 #' @export
@@ -78,6 +79,7 @@ print.cutoff.percentile <- function(x, ...) {
 #'
 #' @param x An object returned by \code{derive_cutoffs_sensspec()}.
 #' @param ... Additional arguments (ignored).
+#' @return Returns print output for the mentioned object
 #' @rdname print.cutoff.sensspec
 #' @method print cutoff.sensspec
 #' @export

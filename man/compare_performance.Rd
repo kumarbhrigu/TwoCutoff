@@ -21,7 +21,7 @@ Compares rule-out and rule-in cutoffs, classification results,
 and performance metrics across multiple cutoff methods.
 }
 \examples{
-\dontrun{n <- 500
+\donttest{n <- 200
 set.seed(123)
 
 # outcome

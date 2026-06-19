@@ -69,7 +69,7 @@ against two reference strategies: treating all patients or treating none.
 }
 }
 \examples{
-\dontrun{n <- 500
+\donttest{n <- 200
 set.seed(123)
 
 # outcome

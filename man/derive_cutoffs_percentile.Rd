@@ -62,7 +62,7 @@ rule-in, or indeterminate zones using confounder-adjusted risk scores.
 }
 }
 \examples{
-\dontrun{n <- 500
+\donttest{n <- 500
 set.seed(123)
 
 # outcome
