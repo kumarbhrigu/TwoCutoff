@@ -99,7 +99,7 @@ higher biomarker values correspond to disease. If this assumption does not
 hold for your dataset, results may be misleading. A warning is issued if the assumption may not hold.
 }
 \examples{
-n <- 200
+\donttest{n <- 200
 set.seed(123)
 
 # outcome
@@ -121,6 +121,6 @@ res <- adjust_score(
 df,
 biomarker = "PTAU", outcome = "DISEASE",
 confounders = c("AGE","SEX","BMI","HTN","DM"), validate = TRUE)
-head(res$data[,c("PTAU","p_disease","adjusted_risk")])
+head(res$data[,c("PTAU","p_disease","adjusted_risk")])}
 
 }
