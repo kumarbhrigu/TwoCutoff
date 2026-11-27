@@ -16,7 +16,8 @@ adjust_score(
   xgb_params = NULL,
   validate = FALSE,
   test_size = 0.2,
-  seed = 123
+  seed = 123,
+  fit_xgboost = length(confounders) > 0L
 )
 }
 \arguments{
@@ -24,9 +25,14 @@ adjust_score(
 
 \item{biomarker}{Character, name of biomarker column.}
 
-\item{outcome}{Character, name of binary outcome column (0/1).}
+\item{outcome}{Character, name of the binary outcome column. Numeric, character,
+and factor values labelled 0 and 1 identify the same two groups.}
 
-\item{confounders}{Character vector of confounder column names (default = NULL).}
+\item{confounders}{Character vector of confounder column names (default = NULL).
+An empty vector selects the same biomarker-only model as \code{NULL}.
+Observed training levels determine the encoding. Ordered factors use their
+declared order. Nominal factors and character columns use indicators, with
+one indicator for a binary factor. Unseen validation levels raise an error.}
 
 \item{k}{Integer, number of mixture components (default = 2).}
 
@@ -34,33 +40,70 @@ adjust_score(
 
 \item{epsilon}{Numeric, convergence tolerance for EM.}
 
-\item{CompCase}{Logical, whether to perform complete case analysis (default = FALSE).}
+\item{CompCase}{Logical. If TRUE, a biomarker-only fit requires an observed
+biomarker. An xgboost fit also requires the outcome and all selected
+confounders. Rows missing any of these values are excluded before fitting.
+If FALSE (default), missing biomarker values and missing xgboost training
+labels raise an error. Missing confounder values are passed to xgboost.}
 
 \item{xgb_params}{Optional list of hyperparameters passed to \code{xgboost::xgb.train}.
 Can override default settings such as \code{max_depth = 3}, \code{eta = 0.05},
-  \code{subsample = 0.8}, and \code{colsample_bytree = 0.8}.}
+\code{subsample = 0.8}, and \code{colsample_bytree = 0.8}.
+The supported probability objectives are \code{binary:logistic} and \code{reg:logistic}.}
 
 \item{validate}{Logical, whether to perform a train/test split.
-If TRUE, model performance is evaluated on a held-out test set.
-Validation is only performed when confounders are provided and
-an xgboost model is fitted.}
+If TRUE, eligible rows are split by outcome class before fitting the mixture, encoding covariates
+or training xgboost. Both cutoff methods estimate thresholds on development rows.
+The frozen scoring model and cutoffs apply to all eligible rows.
+Validation is performed when an xgboost model is fitted.}
 
 \item{test_size}{Numeric, proportion of data used for the test set.
 Only used when \code{validate = TRUE}. Must be between 0 and 1.}
 
-\item{seed}{Integer, random seed for reproducibility of the train/test split.}
+\item{seed}{Integer seed for EM initialization, the optional train/test split,
+cross-validation and final boosting. Each stage resets its random state.
+For reproducible results, use the same software versions and RNG settings.
+The caller's R random state is restored on return or error.}
+
+\item{fit_xgboost}{Logical. Defaults to TRUE when covariates are selected.
+Set TRUE with an empty covariate selection to train a supervised comparison
+model using only the biomarker posterior. For a paired comparison, supply
+identical eligible rows in the same order, seed, split and training settings.}
 }
 \value{
 A list containing:
 \itemize{
   \item Mixture parameters (\code{mu}, \code{sigma}, \code{lambda}).
+  \item \code{biomarker} names the fitted biomarker used for deriving cutoffs.
+  \item \code{seed} is the fit seed. \code{em} records convergence, iterations
+        in the final EM attempt, the last change in log-likelihood, tolerance,
+        iteration limit, whether that limit was reached and the restart count.
   \item Fitted xgboost model object.
   \item Training AUC (\code{train_auc}).
-  \item Cross-validated AUC from xgboost CV (\code{cv_auc}).
+  \item AUC treats higher risk as evidence for outcome 1. A single-class holdout
+        yields \code{NA} for test AUC and a warning with its class counts.
+  \item For supervised fits, \code{class_counts} reports negative and positive
+        counts in development, the holdout and each of five stratified CV folds.
+        Development requires at least five observations of each class.
+  \item Number of boosting rounds selected by cross-validation (\code{best_nrounds}),
+        or \code{NULL} when no xgboost model is fitted.
+  \item Mean validation-fold AUC for xgboost tuning at the selected round (\code{cv_auc}).
+        Cross-validation uses features fitted once on the development cohort.
+        If cross-validation did not record a finite AUC, this is \code{NA}.
   \item Test/validation AUC on held-out data (\code{test_auc}, only if \code{validate = TRUE}).
   \item Augmented dataset with columns:
         \code{p_disease} (posterior probability from FMM) and
         \code{adjusted_risk} (confounder-adjusted risk score).
+  \item \code{split$development} and \code{split$held_out} are positions in the
+        returned data. For example, \code{included_rows[split$held_out]} identifies
+        held-out rows in the original input. Fits without a holdout have an empty
+        \code{split$held_out}.
+  \item \code{included_rows} gives the original row positions in the returned
+        dataset's order. \code{excluded_by_column} lists excluded input row
+        positions by the column with a missing value. A row can appear under
+        multiple columns.
+  \item \code{covariate_encoding} records each categorical predictor's observed
+        training levels and whether it used their declared order.
 }
 }
 \description{
@@ -76,11 +119,11 @@ This function implements a two-stage modeling pipeline:
         (up to \code{maxit} iterations, tolerance \code{epsilon}).
   \item Estimates component means (\eqn{\mu_1, \mu_2}), standard deviations
         (\eqn{\sigma_1, \sigma_2}), and mixing proportions (\eqn{\pi}).
-  \item Computes the posterior probability of disease for each subject:
-        \deqn{\hat{p}(x) = \frac{\hat{\pi} \cdot N(x|\hat{\mu}_2,\hat{\sigma}_2)}{\hat{\pi} \cdot N(x|\hat{\mu}_2,\hat{\sigma}_2) + (1-\hat{\pi}) \cdot N(x|\hat{\mu}_1,\hat{\sigma}_1)}}
-        where \eqn{N(x|\mu,\sigma)} is the Gaussian density.
-  \item The resulting \code{p_disease} represents the latent probability of disease
-        given the biomarker value.
+  \item Computes \code{p_disease}, the posterior probability that a subject
+        belongs to the higher-mean component given the biomarker value:
+        \deqn{\hat{p}(x) = \frac{\pi_H f_H(x)}{\pi_H f_H(x) + \pi_L f_L(x)}}
+        where \eqn{\pi_H, \pi_L} and \eqn{f_H, f_L} are the fitted mixture
+        weights and Gaussian densities of the higher- and lower-mean components.
 }
 
 \strong{Stage 2: Confounder-Adjusted Risk Model (xgboost)}
@@ -94,9 +137,17 @@ This function implements a two-stage modeling pipeline:
 }
 
 
-The disease component is identified using \code{which.max(mu)}, assuming that
-higher biomarker values correspond to disease. If this assumption does not
-hold for your dataset, results may be misleading. A warning is issued if the assumption may not hold.
+Interpreting \code{p_disease} as disease-related assumes that the higher-mean
+component corresponds to disease. Component order in the fit is arbitrary.
+Equal fitted means prevent identification of a higher-mean component and raise an error.
+EM must reach its log-likelihood tolerance before scores are calculated. A
+decrease larger than floating-point roundoff also fails. Convergence on the
+final permitted iteration is valid. If the returned likelihood history fails
+this check, a \code{twocutoff_em_error}
+reports the iteration count and last change, with diagnostics in \code{em}.
+Input columns for the biomarker, outcome, and each confounder must be distinct
+and identifiable by name. The output names \code{p_disease} and \code{adjusted_risk}
+are reserved and must be absent from the input dataset.
 }
 \examples{
 \donttest{n <- 200

@@ -13,7 +13,8 @@ plot_two_cutoff(
   positive_label = "Disease",
   ylab = NULL,
   add_table = NULL,
-  point_alpha = 0.55
+  point_alpha = 0.55,
+  cohort = c("auto", "held_out", "development", "all")
 )
 }
 \arguments{
@@ -40,6 +41,9 @@ plot_two_cutoff(
 \item{add_table}{Logical, whether to add confusion table below plot (default = NULL).}
 
 \item{point_alpha}{Numeric, transparency for points (default = 0.55).}
+
+\item{cohort}{Evaluation cohort, as in \code{evaluate_performance()}. The default
+selects held-out rows when available and all rows otherwise.}
 }
 \value{
 Confusion tables for each panel (invisible).
@@ -58,7 +62,10 @@ Subjects are classified as:
 
 The plot shows jittered biomarker values by true group, with horizontal
 dashed lines indicating the rule-out (\code{c_L}) and rule-in (\code{c_H}) thresholds.
-Points are colored by predicted classification.
+Points are colored by predicted classification and jittered only horizontally.
+The biomarker must match the stored cutoff biomarker when available. Missing
+measurements appear in a separate table column. A missing outcome has its own
+table row. Each cutoff and title must be scalar or supply one value per panel.
 }
 \examples{
 \donttest{n <- 500

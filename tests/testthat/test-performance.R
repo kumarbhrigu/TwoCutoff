@@ -29,7 +29,8 @@ test_that("evaluate_performance metrics are valid", {
                 perf1$Percent_Indeterminate <= 100)
 
 
-  expect_warning(cut2 <- derive_cutoffs_sensspec(res, biomarker = "PTAU", outcome = "DISEASE"))
+  cut2 <- derive_cutoffs_sensspec(res, biomarker = "PTAU", outcome = "DISEASE")
+  expect_length(cut2$class, nrow(res$data))
   perf2 <- evaluate_performance(cut2, outcome = "DISEASE")
   expect_true(all(c("Sensitivity","Specificity","PPV","NPV") %in% names(perf2)))
   expect_true(all(perf2[, c("Sensitivity","Specificity")] >= 0 &

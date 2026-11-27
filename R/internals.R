@@ -1,8 +1,8 @@
 #' Print Method for twocutoff.adjscore Objects
 #'
 #' The \code{print.twocutoff.adjscore} function provides a concise summary of the output
-#' from the \code{adjust_score} function. It displays mixture parameters, cutoff values,
-#' and basic classification counts.
+#' from the \code{adjust_score} function. It displays mixture parameters, score
+#' summaries, and observed outcome counts.
 #'
 #' @param x An object of class \code{twocutoff.adjscore}, returned by the \code{adjust_score} function.
 #' @param ... Additional arguments (not used).
@@ -26,12 +26,16 @@ print.twocutoff.adjscore <- function(x, ...) {
   cat("Range:", round(range(x$data$p_disease, na.rm = TRUE), 3), "\n")
   cat("Mean:", round(mean(x$data$p_disease, na.rm = TRUE), 3), "\n\n")
 
-  cat("Confounder-adjusted risk scores:\n")
+  if (is.null(x[["xgb_model"]])) {
+    cat("Scores from the biomarker mixture posterior:\n")
+  } else {
+    cat("Supervised outcome predictions:\n")
+  }
   cat("Range:", round(range(x$data$adjusted_risk, na.rm = TRUE), 3), "\n")
   cat("Mean:", round(mean(x$data$adjusted_risk, na.rm = TRUE), 3), "\n\n")
 
   cat("Outcome distribution:\n")
-  print(table(x$data[[x$outcome]]))
+  print(table(x$data[[x$outcome]], useNA = "ifany"))
 
   invisible(x)
 }
@@ -58,8 +62,8 @@ print.cutoff.percentile <- function(x, ...) {
   cat("Rule-out cutoff (c_L):", round(x$c_L, 3), "\n")
   cat("Rule-in cutoff (c_H):", round(x$c_H, 3), "\n\n")
 
-  cat("Classification counts:\n")
-  print(table(x$class))
+  cat("Classification counts (all eligible rows):\n")
+  print(table(x$class, useNA = "ifany"))
 
   cat("\nSummary of biomarker values:\n")
   biomarker_name <- x$biomarker
@@ -93,8 +97,12 @@ print.cutoff.sensspec <- function(x, ...) {
   cat("Rule-out cutoff (c_L):", round(x$c_L, 3), "\n")
   cat("Rule-in cutoff (c_H):", round(x$c_H, 3), "\n\n")
 
-  cat("Classification counts:\n")
-  print(table(x$class))
+  if (!is.null(x[["biomarker_operating_points"]])) {
+    cat("Development performance at the mapped biomarker cutoffs:\n")
+    print(x$biomarker_operating_points)
+  }
+  cat("Classification counts (all eligible rows):\n")
+  print(table(x$class, useNA = "ifany"))
 
   cat("\nSummary of biomarker values:\n")
   biomarker_name <- x$biomarker

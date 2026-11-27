@@ -4,50 +4,43 @@
 \alias{evaluate_performance}
 \title{Evaluate classification performance}
 \usage{
-evaluate_performance(cutoff_result, outcome)
+evaluate_performance(cutoff_result, outcome,
+    cohort = c("auto", "held_out", "development", "all"))
 }
 \arguments{
 \item{cutoff_result}{Output list from \code{derive_cutoffs_percentile()} or
 \code{derive_cutoffs_sensspec()}, containing classification vector.}
 
 \item{outcome}{Character, name of binary disease outcome column (0/1).}
+
+\item{cohort}{Evaluation cohort. The default uses held-out rows when a split is available
+and all rows otherwise. Select development, held_out or all to request a specific subset.}
 }
 \value{
-Data frame with performance metrics.
+A one-row data frame with performance metrics.
+The result includes the cohort size, definitive and indeterminate counts, missing
+classification and outcome counts, and the number with a known outcome and valid
+classification (\code{N_Evaluable}). Missing outcomes and missing classifications
+can overlap. The six counts by outcome and zone give the numerators and denominators
+for \code{Rule_Out_Sensitivity} and \code{Rule_In_Specificity}.
+\code{Definitive_Coverage} and both cutoff-specific rates are proportions.
 }
 \description{
 Computes diagnostic performance metrics based on classification results
 from cutoff functions (percentile-based or ROC-based).
 }
 \details{
-The function uses the classification vector returned by
-\code{derive_cutoffs_percentile()} or \code{derive_cutoffs_sensspec()}
-and compares it against the true disease labels to compute:
+The three zone counts cover the selected cohort. A missing or non-finite biomarker
+produces a missing classification. A measured value exactly on either cutoff is
+indeterminate. Definitive coverage divides the number classified positive or
+negative by the full cohort size, including patients with unknown outcomes.
 
-\itemize{
-  \item \strong{NPV (Negative Predictive Value)}:
-        TN / (TN + FN), proportion of true negatives among predicted negatives.
-  \item \strong{PPV (Positive Predictive Value)}:
-        TP / (TP + FP), proportion of true positives among predicted positives.
-  \item \strong{Overall Sensitivity}:
-        TP / (TP + FN) across the full cohort.
-  \item \strong{Overall Specificity}:
-        TN / (TN + FP) across the full cohort.
-  \item \strong{\% in Middle Zone}:
-        Proportion of subjects classified as indeterminate
-        (those with biomarker values between c_L and c_H).
-}
-
-
-Indeterminate subjects (those with biomarker values between the rule-out
-cutoff \code{c_L} and the rule-in cutoff \code{c_H}) are excluded from the
-sensitivity and specificity calculations. They do not contribute to the
-counts of true positives, true negatives, false positives, or false negatives.
-This design is intentional to reflect clinical practice, where patients in
-the gray zone are not classified as definitively diseased or non-diseased.
-As a result, sensitivity and specificity are computed only on subjects
-outside the indeterminate zone, while the proportion of indeterminate cases
-is reported separately.
+Sensitivity and specificity use patients with a definitive classification and a
+known outcome. PPV and NPV use known outcomes in the positive and negative zones.
+Rule-out sensitivity counts positive outcomes in the positive or indeterminate
+zone divided by positive outcomes with a valid classification. Rule-in specificity
+counts negative outcomes in the negative or indeterminate zone divided by negative
+outcomes with a valid classification. A zero denominator yields \code{NA}.
 }
 \examples{
 \donttest{n <- 500

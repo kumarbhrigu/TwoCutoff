@@ -3,40 +3,32 @@
 #' Computes diagnostic performance metrics based on classification results
 #' from cutoff functions (percentile-based or ROC-based).
 #'
-#' The function uses the classification vector returned by
-#' \code{derive_cutoffs_percentile()} or \code{derive_cutoffs_sensspec()}
-#' and compares it against the true disease labels to compute:
-#'
-#' \itemize{
-#'   \item \strong{NPV (Negative Predictive Value)}:
-#'         TN / (TN + FN), proportion of true negatives among predicted negatives.
-#'   \item \strong{PPV (Positive Predictive Value)}:
-#'         TP / (TP + FP), proportion of true positives among predicted positives.
-#'   \item \strong{Overall Sensitivity}:
-#'         TP / (TP + FN) across the full cohort.
-#'   \item \strong{Overall Specificity}:
-#'         TN / (TN + FP) across the full cohort.
-#'   \item \strong{\% in Middle Zone}:
-#'         Proportion of subjects classified as indeterminate
-#'         (those with biomarker values between c_L and c_H).
-#' }
-#'
 #' @param cutoff_result Output list from \code{derive_cutoffs_percentile()} or
 #'        \code{derive_cutoffs_sensspec()}, containing classification vector.
 #' @param outcome Character, name of binary disease outcome column (0/1).
+#' @param cohort Evaluation cohort. The default uses held-out rows when a split is available
+#'   and all rows otherwise. Select development, held_out or all to request a specific subset.
 #'
 #' @details
-#' Indeterminate subjects (those with biomarker values between the rule-out
-#' cutoff \code{c_L} and the rule-in cutoff \code{c_H}) are excluded from the
-#' sensitivity and specificity calculations. They do not contribute to the
-#' counts of true positives, true negatives, false positives, or false negatives.
-#' This design is intentional to reflect clinical practice, where patients in
-#' the gray zone are not classified as definitively diseased or non-diseased.
-#' As a result, sensitivity and specificity are computed only on subjects
-#' outside the indeterminate zone, while the proportion of indeterminate cases
-#' is reported separately.
+#' The three zone counts cover the selected cohort. A missing or non-finite biomarker
+#' produces a missing classification. A measured value exactly on either cutoff is
+#' indeterminate. Definitive coverage divides the number classified positive or
+#' negative by the full cohort size, including patients with unknown outcomes.
 #'
-#' @return Data frame with performance metrics.
+#' Sensitivity and specificity use patients with a definitive classification and a
+#' known outcome. PPV and NPV use known outcomes in the positive and negative zones.
+#' Rule-out sensitivity counts positive outcomes in the positive or indeterminate
+#' zone divided by positive outcomes with a valid classification. Rule-in specificity
+#' counts negative outcomes in the negative or indeterminate zone divided by negative
+#' outcomes with a valid classification. A zero denominator yields \code{NA}.
+#'
+#' @return A one-row data frame with performance metrics.
+#' The result includes the cohort size, definitive and indeterminate counts, missing
+#' classification and outcome counts, and the number with a known outcome and valid
+#' classification (\code{N_Evaluable}). Missing outcomes and missing classifications
+#' can overlap. The six counts by outcome and zone give the numerators and denominators
+#' for \code{Rule_Out_Sensitivity} and \code{Rule_In_Specificity}.
+#' \code{Definitive_Coverage} and both cutoff-specific rates are proportions.
 #'
 #' @examples
 #' \donttest{n <- 500
@@ -70,22 +62,34 @@
 #'
 #'
 #' @export
-evaluate_performance <- function(cutoff_result, outcome) {
+evaluate_performance <- function(cutoff_result, outcome,
+                                 cohort = c("auto", "held_out", "development", "all")) {
 
   # Accept either cutoff.percentile or cutoff.sensspec
   if (!(inherits(cutoff_result, "cutoff.percentile") || inherits(cutoff_result, "cutoff.sensspec"))) {
     stop("\n cutoff_result must be a 'cutoff.percentile' or 'cutoff.sensspec' object.\n")
   }
 
+  check_cutoff_order(cutoff_result$c_L, cutoff_result$c_H)
   data <- cutoff_result$data
 
   if (!(outcome %in% names(data))) {
     stop("Outcome variable '", outcome, "' not found in dataset.")
   }
 
-  predictions <- factor(cutoff_result$class,
-                        levels = c("Positive","Negative","Indeterminate"))
-  true_labels <- as.numeric(data[[outcome]])
+  cohort <- evaluation_cohort(cutoff_result, match.arg(cohort))
+  rows <- cohort_rows(cutoff_result, cohort)
+  if (length(cutoff_result$class) != nrow(data)) stop("Expected one classification per data row.")
+  predictions <- as.character(cutoff_result$class[rows])
+  if (!all(is.na(predictions) | predictions %in% c("Positive", "Negative", "Indeterminate"))) {
+    stop("Unrecognized classification in the evaluation cohort.")
+  }
+  # Older cutoff objects could label an unavailable biomarker as indeterminate.
+  biomarker <- cutoff_result[["biomarker"]]
+  if (length(biomarker) == 1L && biomarker %in% names(data)) {
+    predictions[!is.finite(data[[biomarker]][rows])] <- NA_character_
+  }
+  true_labels <- binary_outcome(data[[outcome]][rows], outcome)
 
   # Confusion matrix counts
   tp <- sum(predictions == "Positive" & true_labels == 1, na.rm = TRUE)
@@ -95,20 +99,34 @@ evaluate_performance <- function(cutoff_result, outcome) {
   ind <- sum(predictions == "Indeterminate", na.rm = TRUE)
   total <- length(true_labels)
 
-  # Metrics
-  sens <- ifelse((tp + fn) > 0, tp / (tp + fn), NA)
-  spec <- ifelse((tn + fp) > 0, tn / (tn + fp), NA)
-  ppv  <- ifelse((tp + fp) > 0, tp / (tp + fp), NA)
-  npv  <- ifelse((tn + fn) > 0, tn / (tn + fn), NA)
-  pct_ind <- ind / total * 100
+  pos_gray <- sum(predictions == "Indeterminate" & true_labels == 1, na.rm = TRUE)
+  neg_gray <- sum(predictions == "Indeterminate" & true_labels == 0, na.rm = TRUE)
+  pos <- tp + fn + pos_gray
+  neg <- tn + fp + neg_gray
+  definitive <- sum(predictions %in% c("Positive", "Negative"))
+  rate <- function(count, denominator) {
+    if (denominator == 0L) NA_real_ else count / denominator
+  }
 
   # Build tidy data frame
   perf <- data.frame(
-    Sensitivity = round(sens, 3),
-    Specificity = round(spec, 3),
-    PPV = round(ppv, 3),
-    NPV = round(npv, 3),
-    Percent_Indeterminate = round(pct_ind, 1)
+    Sensitivity = round(rate(tp, tp + fn), 3),
+    Specificity = round(rate(tn, tn + fp), 3),
+    PPV = round(rate(tp, tp + fp), 3),
+    NPV = round(rate(tn, tn + fn), 3),
+    Percent_Indeterminate = round(100 * rate(ind, total), 1),
+    Cohort = cohort,
+    N = total,
+    N_Definitive = definitive,
+    N_Indeterminate = ind,
+    N_Missing_Classification = sum(is.na(predictions)),
+    N_Missing_Outcome = sum(is.na(true_labels)),
+    N_Evaluable = pos + neg,
+    Definitive_Coverage = rate(definitive, total),
+    Rule_Out_Sensitivity = rate(tp + pos_gray, pos),
+    Rule_In_Specificity = rate(tn + neg_gray, neg),
+    TP = tp, FN = fn, TN = tn, FP = fp,
+    Indeterminate_Positive = pos_gray, Indeterminate_Negative = neg_gray
   )
 
 

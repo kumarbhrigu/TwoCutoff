@@ -22,12 +22,12 @@ knitr::opts_chunk$set(
 
 This vignette introduces the TwoCutoff package, a software tool used in Alzheimer’s disease research to determine biomarker cutoff values. The package uses a two-stage process: first, it identifies biomarker threshold values that separate diseased and non-diseased individuals; second, it evaluates their diagnostic performance. Instead of using a single cutoff, the method defines two cutoffs, creating three groups: non-diseased individuals, diseased individuals, and an intermediate ‘gray zone’ for cases that cannot be classified with enough certainty. The package includes functions for:
 
-- **adjust_score()** – This function implements a two-stage disease risk modeling framework for biomarker analysis. First, it uses a Gaussian finite mixture model to estimate the probability that each subject belongs to the diseased or non-diseased population based on biomarker values. Then, it applies an XGBoost model to adjust this probability using clinical confounders, producing a final confounder-adjusted disease risk score.
+- **adjust_score()** estimates membership in the higher-mean biomarker component. When covariates are supplied, XGBoost uses that probability and the covariates to predict the observed binary outcome.
 
 - **derive_cutoffs_percentile()** – This function derives lower and upper biomarker cutoffs using percentile-based thresholds from confounder-adjusted disease risk groups. The lower cutoff is estimated from the upper percentile of low-risk subjects to define a rule-out threshold, while the upper cutoff is estimated from the lower percentile of high-risk subjects to define a rule-in threshold, allowing classification into non-diseased, diseased, and indeterminate (gray-zone) groups.
 
 
-- **derive_cutoffs_sensspec()** – This function is a Receiver Operating Characteristic (ROC)-based cutoff function derives lower and upper biomarker cutoffs using ROC analysis of the confounder-adjusted risk scores. The lower cutoff is chosen to achieve high sensitivity for ruling out disease, while the upper cutoff is chosen to achieve high specificity for ruling in disease, allowing classification into non-diseased, diseased, and indeterminate (gray-zone) groups.
+- **derive_cutoffs_sensspec()** selects risk-score thresholds for the requested sensitivity and specificity, maps them to biomarker values, and reports the achieved performance on both scales.
 
 - **evaluate_performance()** – This function evaluates the diagnostic performance of the derived biomarker cutoffs by comparing predicted classifications against the true disease status. The function computes key performance metrics including sensitivity, specificity, positive predictive value (PPV), negative predictive value (NPV), and the percentage of subjects classified in the indeterminate (gray-zone) group.
 
@@ -81,7 +81,7 @@ digraph TwoCutoffPipeline {
   cutoff -> eval
   eval -> compare
   cutoff -> plotcut
-  compare -> dca
+  adjust_score -> dca
 }
 " , width = 800, height = 600)
 }else{
@@ -90,33 +90,12 @@ digraph TwoCutoffPipeline {
 }
 ```
 
-We demonstrate the workflow using simulated data representing an Alzheimer’s disease biomarker study. The binary outcome variable (`DISEASE`) indicates disease status, while the phosphorylated tau (`PTAU`) biomarke is generated with higher mean values in diseased subjects than in non-diseased subjects. This setup mimics real clinical biomarker behavior, where elevated biomarker concentrations are associated with increased probability of disease. Additional variables including `AGE`, `SEX`, body mass index (`BMI`), hypertension (`HTN`), and diabetes mellitus (`DM`) are included as potential confounders in the risk-adjustment model.
-
+The package includes 500 simulated observations in `alzheimer_data`. The example uses the biomarker `PTAU`, the binary outcome `DISEASE`, and five covariates (`AGE`, `SEX`, `BMI`, `HTN` and `DM`).
 
 ```{r}
-
- n <- 1000
-
- # Set seed for reproducibility
- set.seed(123)
-
- # Outcome
- DISEASE <- rbinom(n, 1, 0.35)
-
- # Biomarker depends on disease
- PTAU <- rnorm(n, mean = 25 + 10 * DISEASE, sd = 8)
-
- # Confounders (optional)
- AGE <- round(rnorm(n, 35, 7))
- SEX <- sample(c(0, 1), n, replace = TRUE)
- BMI <- rnorm(n, 25, 4)
- HTN <- rbinom(n, 1, 0.3)
- DM <- rbinom(n, 1, 0.2)
-
- df <- data.frame(PTAU, AGE, SEX, BMI, HTN, DM, DISEASE)
+data(alzheimer_data, package = "TwoCutoff")
+df <- alzheimer_data
 ```
-
-
 ## Adjusted Risk Model
 The `adjust_score()` function implements a two-stage statistical and machine learning framework for estimating disease risk from biomarker data while accounting for clinical confounders.
 
@@ -129,10 +108,7 @@ The method is designed for situations where:
 
 In the first stage, the biomarker distribution is modeled using a two-component Gaussian mixture model.
 
-The assumption is that the observed biomarker values arise from two latent populations:
-
-- A non-diseased group,
-- A diseased group.
+The two components model groups with different biomarker distributions. Clinical labels enter through the supervised stage and through evaluation against the observed outcome.
 
 The model estimates:
 
@@ -142,16 +118,11 @@ The model estimates:
 
 The Expectation-Maximization (EM) algorithm is used to iteratively estimate these parameters.
 
-After estimating the mixture model parameters for every subject, the model calculates a posterior probability of disease:
+For each observed biomarker value $x$, the fitted model calculates the posterior probability of membership in the higher-mean component $H$:
 
-$$P(\text{Disease} \mid x)=\hat{p}(x)=\dfrac{\hat{\pi}\cdot N(x\mid \hat{\mu_2}, \hat{\sigma_2})}{\hat{\pi}\cdot N(x\mid \hat{\mu_2}, \hat{\sigma_2}) + (1-\hat{\pi})\cdot N(x\mid \hat{\mu_1}, \hat{\sigma_1})},$$
-where:
+$$P(H \mid x)=\dfrac{\pi_H f_H(x)}{\pi_H f_H(x) + \pi_L f_L(x)}.$$
 
-- $x$ is observed biomarker value,
-- $N(x\mid \mu, \sigma)$ is Gaussian density evaluated at $x$,
-- Component 1 corresponds to the non-diseased group,
-- Component 2 corresponds to the diseased group,
-- $\pi$ is the mixing proportion for the diseased component.
+Here $H$ and $L$ identify the components with the higher and lower fitted means. Each component has its own fitted weight $\pi$ and Gaussian density $f$. Interpreting $H$ as disease-related assumes that higher biomarker values correspond to disease in the population under study.
 
 **Output:**
 
@@ -159,11 +130,9 @@ This probability is stored as `p_disease`.
 
 **Interpretation:**
 
-- Values near 0 indicate subjects likely to be non-diseased,
-- Values near 1 indicate subjects likely to be diseased,
-- Intermediate values represent uncertain or “gray-zone” subjects.
+A value near one supports membership in the higher-mean biomarker component. A value near zero supports the lower-mean component. Intermediate values indicate uncertainty about component membership. Disease status enters through the supervised model in stage 2. The gray zone is defined later using the two biomarker cutoffs.
 
-Thus, the first stage transforms the raw biomarker into a probabilistic disease score.
+Specify the positive direction in the study protocol. If lower concentrations indicate disease, fit and derive cutoffs on a column containing the negative of the original measurement. On the original scale, rule out above `-c_L`, rule in below `-c_H`, and retain both endpoints in the gray zone.
 
 ### Stage 2 — Confounder-Adjusted Risk Model
 
@@ -178,11 +147,11 @@ The function supports two training strategies:
 
 When validation is enabled:
 
-- The dataset is partitioned into training and testing subsets,
-- The XGBoost model is trained on the training data,
-- Performance is evaluated on unseen test data using AUC.
+- Eligible rows are split into development and held-out cohorts before fitting the mixture model.
+- The development cohort determines the mixture parameters, covariate encoding, XGBoost model, and both biomarker cutoffs.
+- The held-out cohort evaluates the frozen risk scores and cutoffs. The performance table reports the cohort and its size.
 
-Model complexity is optimized through cross-validation with early stopping.
+The reported `cv_auc` is the XGBoost tuning AUC. It uses features fitted once on the development cohort. The reported `test_auc` evaluates the full scoring pipeline on the held-out cohort.
 
 By default, the function uses predefined XGBoost hyperparameters including:
 
@@ -193,7 +162,7 @@ By default, the function uses predefined XGBoost hyperparameters including:
 
 However, users may also provide their own hyperparameter settings through the `xgb_params` argument to customize the learning process and tune model performance.
 
-The final output of this stage is the `adjusted_risk` score, representing the confounder-adjusted probability of disease for each subject, with values ranging from 0 to 1.
+The supervised model returns a score between 0 and 1 in `adjusted_risk`. Interpreting its values as absolute disease probabilities requires checking calibration against observed outcomes in the intended population. When the supervised stage is omitted, `adjusted_risk` contains the mixture posterior.
 
 
 ### Function Usage
@@ -211,7 +180,8 @@ adjust_score(
   xgb_params = NULL,
   validate = FALSE,
   test_size = 0.2,
-  seed = 123
+  seed = 123,
+  fit_xgboost = length(confounders) > 0L
 )
 ```
 
@@ -224,13 +194,31 @@ Key arguments include:
 - `validate`: Whether to perform train/test validation.
 - `xgb_params`: Optional user-defined XGBoost hyperparameters.
 
-We now apply the `adjust_score()` function to estimate biomarker-based disease probabilities and confounder-adjusted risk scores.
+We now estimate each patient's component membership probability and covariate-adjusted risk.
 ```{r}
 res <- adjust_score(
   df,
   biomarker = "PTAU", outcome = "DISEASE",
-  confounders = c("AGE","SEX","BMI","HTN","DM"))
+  confounders = c("AGE","SEX","BMI","HTN","DM"), xgb_params = list(nthread = 1))
 head(res$data[,c("PTAU","p_disease","adjusted_risk")])
+```
+
+### Comparing the contribution of covariates
+
+Use the same eligible patients, row order, split and fitting settings for both supervised models. With `fit_xgboost = TRUE`, the reference model learns the relationship between the biomarker posterior and the observed outcome. Adding the five covariates then changes only the available predictors. With complete-case filtering, select the common eligible rows before fitting either model.
+
+```{r}
+fit_comparison <- function(vars) {
+  adjust_score(df, "PTAU", "DISEASE", confounders = vars, fit_xgboost = TRUE,
+               validate = TRUE, seed = 123, xgb_params = list(nthread = 1))
+}
+reference <- fit_comparison(NULL)
+augmented <- fit_comparison(c("AGE", "SEX", "BMI", "HTN", "DM"))
+stopifnot(identical(reference$included_rows, augmented$included_rows),
+          identical(reference$split, augmented$split))
+data.frame(predictors = c("PTAU posterior", "PTAU posterior plus covariates"),
+           held_out_n = length(reference$split$held_out),
+           held_out_auc = c(as.numeric(reference$test_auc), as.numeric(augmented$test_auc)))
 ```
 
 
@@ -250,20 +238,20 @@ The function first separates subjects into low-risk and high-risk groups using t
 
 ### Low-Risk Group and Rule-Out Cutoff
 
-Subjects with `adjusted_risk < low_thresh` are assigned to the low-risk group. By default `low_thresh = 0.05`, meaning subjects with estimated disease probability below 5% are considered unlikely to have disease. The lower biomarker cutoff (`c_L`) is then defined as the 80th percentile of biomarker values within this low-risk group.
+Subjects with `adjusted_risk < low_thresh` enter the low-score group. The default threshold is 0.05. The lower biomarker cutoff (`c_L`) is the 80th percentile of biomarker values within this group when it has at least six usable patients.
 
 ### High-Risk Group and Rule-In Cutoff
 
-Subjects with `adjusted_risk >= high_thresh` are assigned to the high-risk group. By default `high_thresh = 0.70`, meaning subjects with estimated disease probability of at least 70% are considered likely to have disease. The upper biomarker cutoff (`c_H`) is defined as the 20th percentile of biomarker values within this high-risk group. This cutoff is intended to maximize specificity for ruling in disease.
+Subjects with `adjusted_risk >= high_thresh` enter the high-score group. The default threshold is 0.70. The upper biomarker cutoff (`c_H`) is the 20th percentile of biomarker values within this group when it has at least six usable patients.
 
 ### Fallback Behavior for Small Datasets
 
-When fewer than five subjects are available in either group, the function automatically uses fallback cutoffs based on the overall biomarker distribution:
+Each risk group needs at least six development patients with both a finite biomarker and a finite risk. A group with five or fewer uses a fallback calculated over all finite development biomarker values, including observations with missing risk.
 
 5th percentile for the lower cutoff (`c_L`),
 95th percentile for the upper cutoff (`c_H`).
 
-In small datasets, the number of subjects below `low_thresh = 0.05` or above `high_thresh = 0.70` may be too small to estimate reliable cutoff values. In such cases, users may consider selecting different `low_thresh` or `high_thresh` values depending on dataset size.
+The result records the usable patient counts in `group_counts`, the fallback decision for each group in `fallback_used`, and the size of the development biomarker pool in `fallback_pool_n`.
 
 ### Classification Rules
 
@@ -306,7 +294,7 @@ table(cutoffs_p$class)
 
 ## ROC-Based Cutoff Derivation
 
-The `derive_cutoffs_sensspec()` function derives biomarker cutoffs using ROC analysis of the confounder-adjusted generated by adjust_score().
+The `derive_cutoffs_sensspec()` function derives biomarker cutoffs using ROC analysis of the risk scores generated by `adjust_score()`.
 
 Unlike the percentile-based method, this approach selects cutoffs according to target diagnostic performance measures:
 
@@ -355,7 +343,7 @@ By default:
 - `sens_target = 0.80`
 
 meaning the threshold is chosen so that at least 80% of diseased subjects are correctly identified.
-This threshold prioritizes minimizing false negatives and is therefore used for ruling out disease.
+Among finite thresholds meeting this sensitivity, the function selects the one with the highest specificity.
 
 ### Rule-In Threshold (`T_H`)
 The upper threshold is selected to achieve a target specificity (`spec_target`).
@@ -364,20 +352,16 @@ By default:
 - `spec_target = 0.80`
 
 meaning the threshold is chosen so that at least 80% of non-diseased subjects are correctly identified.
-This threshold prioritizes minimizing false positives and is therefore used for ruling in disease.
+Among finite thresholds meeting this specificity, the function selects the one with the highest sensitivity. Ties favor the higher achieved value of the constrained metric. If no finite empirical threshold qualifies, the function reports which target could not be reached. The returned `risk_operating_points` table gives both achieved metrics on the development risk scores.
 
 ### Mapping Risk Thresholds Back to Biomarker Values
-The ROC analysis produces thresholds on the `adjusted_risk` probability scale rather than the original biomarker scale. To obtain clinically interpretable biomarker cutoffs, the function maps these thresholds back to biomarker values.
-When the relationship between biomarker values and adjusted risk is approximately monotone, the function fits a LOESS regression model:
-```r
-adjusted_risk ~ biomarker
-```
-and uses interpolation to estimate biomarker values corresponding to the selected ROC thresholds.
-If a non-monotone relationship is detected between biomarker values and adjusted risk scores, the function automatically switches to isotonic regression to enforce a monotone relationship and improve stability of the cutoff estimation process.
+Each ROC threshold is estimated on the adjusted-risk scale. The function fits LOESS when biomarker and risk have positive correlation and uses increasing isotonic regression otherwise. It connects fitted risks at adjacent distinct development biomarker values by straight lines and checks where each target intersects this curve within the observed range.
+
+Each target must have one biomarker solution. A plateau, multiple crossings, or an unreachable target stops classification. To inspect a failed mapping, use `tryCatch(derive_cutoffs_sensspec(res, "PTAU"), twocutoff_mapping_error = identity)`. Its `candidates` list gives all solutions by rule. Equal endpoints identify a single concentration and distinct endpoints give the limits of a plateau.
 
 ### Classification Rules
 
-After estimating the lower and upper cutoffs:
+Both derivation methods require finite cutoffs with `c_L < c_H`. Equal or crossed cutoffs raise a `twocutoff_order_error` that carries both candidate values and the reason. With an ordered pair, the rules are
 
 - Biomarker values below `c_L` are classified as `"Negative"`,
 - Biomarker values above `c_H` are classified as `"Positive"`,
@@ -419,8 +403,12 @@ cutoffs_s <- derive_cutoffs_sensspec(
 cutoffs_s$c_L
 cutoffs_s$c_H
 
+cutoffs_s$risk_operating_points
+cutoffs_s$biomarker_operating_points
 table(cutoffs_s$class)
 ```
+
+The first table reports the development risk thresholds. In the second table, `meets_target` compares sensitivity at the lower biomarker cutoff and specificity at the upper biomarker cutoff against their respective targets. Each table gives its own case and control counts. Assess the frozen cutoffs on held-out patients with `evaluate_performance()` when a split is available.
 
 ### Performance Evaluation
 
@@ -430,24 +418,9 @@ The function compares the predicted classification results against the true dise
 
 ### Performance Metrics
 
-The following metrics are calculated:
+Sensitivity and specificity describe patients with a definitive result and a known outcome. PPV and NPV describe the positive and negative zones. The table records the full cohort size, missing classifications, missing outcomes, gray-zone count and definitive coverage. Coverage is the fraction of the full cohort receiving a positive or negative classification.
 
-- Sensitivity
-- Specificity
-- Positive Predictive Value (PPV): The proportion of predicted positive subjects who truly have disease.
-- Negative Predictive Value (NPV): The proportion of predicted negative subjects who are truly non-diseased.
-- Percent Indeterminate: The percentage of subjects classified into the gray-zone between the lower and upper cutoffs.
-
-### Interpretation
-
-The two-cutoff approach aims to classify subjects only when the prediction is more certain, because subjects with biomarker values between the lower and upper cutoffs are placed in the indeterminate group instead of being forced into positive or negative classifications.
-As a result:
-
-- Diagnostic accuracy may improve,
-- PPV and NPV may become more reliable, but more subjects may be placed in the indeterminate (gray-zone) group.
-
-This means the method prefers more reliable classifications, even if some subjects remain unclassified.
-
+Rule-out sensitivity is the fraction of evaluable cases in the positive or gray zone. Rule-in specificity is the fraction of evaluable controls in the negative or gray zone. Both use patients with a known outcome and a valid classification. For example, if 5 of 50 cases are negative, 25 are indeterminate and 20 are positive, definitive-case sensitivity is 20/25 (80%) and rule-out sensitivity is 45/50 (90%).
 ### Function Usage
 ```r
 evaluate_performance(
@@ -628,6 +601,7 @@ Key arguments include:
 - `negative_label`: Label for non-diseased subjects.
 - `positive_label`: Label for diseased subjects.
 - `add_table`: Whether to display the confusion matrix table.
+- `cohort`: The plot and performance table default to the held-out cohort when one is recorded. Use `"development"` or `"all"` to select those rows. The plot subtitle gives the selected cohort and its size.
 
 ### Single-Method Visualization
 
@@ -705,11 +679,13 @@ Higher net benefit values indicate better clinical utility.
 
 The function compares three clinical decision strategies:
 
+By default, the curves use held-out patients when the fit records a held-out cohort. All three strategies use the same patients with known outcomes and available risk scores. The returned `counts` identify patients included and excluded. This analysis evaluates actions based on continuous risk. Modeling a gray-zone retest strategy would also require its accuracy, actions and costs.
+
 - **Model** — decisions based on the confounder-adjusted risk scores,
 - **Treat All** — assume all subjects are diseased,
 - **Treat None** — assume no subjects are diseased.
 
-The prediction model is considered clinically useful when its net benefit curve lies above both the `"Treat All"` and `"Treat None"` strategies.
+Where the model curve lies above both reference curves, acting on that score has the highest estimated net benefit among the three strategies at that threshold.
 
 ### Function Usage
 
@@ -731,25 +707,23 @@ Key arguments include:
 
 ```{r fig.width=8, fig.height=6}
 dca_out <- dca_analysis(
-  res,
+  augmented,
   outcome = "DISEASE"
 )
 
 head(dca_out$data)
+dca_out$counts
 
 print(dca_out$plot)
 ```
 
 ### Interpretation
 
-The blue `"Model"` curve represents the net benefit obtained when clinical decisions are based on the confounder-adjusted risk model.
+At a specified threshold, the distance between the curves gives the estimated difference in net benefit for the corresponding actions on these simulated held-out patients.
 
-The green `"Treat All"` curve represents the strategy of treating all subjects as diseased, while the red `"Treat None"` curve represents the strategy of treating no subjects.
+If every indeterminate patient would receive a second test, the number referred is observable. The example below reports the referral count and its denominator on the same holdout. Estimating the net benefit of that policy additionally requires follow-up test accuracy in the gray zone, the actions taken after each result and the burden of testing.
 
-The model is clinically useful at thresholds where the `"Model"` curve lies above both `"Treat All"` and `"Treat None"`.
-
-In this example, the model maintains a consistently higher net benefit across a broad range of risk thresholds, indicating improved clinical decision-making compared with the default strategies.
-
-At lower thresholds, the `"Treat All"` strategy performs similarly to the model because most subjects would be classified as positive regardless of predicted risk. However, as the threshold increases, the net benefit of `"Treat All"` decreases substantially due to increasing false positive classifications.
-
-In contrast, the prediction model maintains positive net benefit across a wide range of risk thresholds, indicating better identification of diseased and non-diseased subjects compared with default clinical strategies.
+```{r}
+referral <- evaluate_performance(derive_cutoffs_percentile(augmented), "DISEASE")
+referral[c("Cohort", "N", "N_Indeterminate", "N_Missing_Classification")]
+```

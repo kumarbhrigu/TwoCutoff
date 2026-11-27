@@ -6,7 +6,7 @@
 \usage{
 derive_cutoffs_percentile(
   adjust_result,
-  biomarker,
+  biomarker = NULL,
   low_thresh = 0.05,
   high_thresh = 0.7,
   low_pct = 0.8,
@@ -17,7 +17,9 @@ derive_cutoffs_percentile(
 \item{adjust_result}{Output list from \code{adjust_score()}, containing
 the dataset with biomarker, adjusted_risk, and outcome.}
 
-\item{biomarker}{Character, name of biomarker column.}
+\item{biomarker}{Optional name of the fitted biomarker. The default uses the
+column recorded by \code{adjust_score()}. For older fits without this
+information, supply the original column name explicitly.}
 
 \item{low_thresh}{Numeric, threshold for defining the low-risk group
 (default = 0.05). Very small datasets may produce too few low-risk
@@ -35,7 +37,16 @@ within the high-risk group (default = 0.20).}
 }
 \value{
 List with rule-out cutoff (\code{c_L}), rule-in cutoff (\code{c_H}),
-        classification vector, and augmented dataset.
+        classification vector for all rows, and augmented dataset. A saved split
+        restricts estimation, including fallback rules, to development rows.
+        The result carries forward \code{split} and \code{included_rows}.
+        \code{group_counts} and \code{fallback_used} record the usable counts and
+        fallback decisions by group. \code{fallback_pool_n} gives the number of
+        finite development biomarker values available for fallback.
+        Older objects without a split use all supplied rows for estimation.
+        Three-zone classification requires finite cutoffs with \code{c_L < c_H}.
+        A \code{twocutoff_order_error} carries \code{c_L}, \code{c_H} and \code{reason}
+        when the proposed pair is equal, crossed or non-finite.
 }
 \description{
 Implements a two-cutoff approach to classify subjects into rule-out,
@@ -51,12 +62,14 @@ rule-in, or indeterminate zones using confounder-adjusted risk scores.
         The rule-out cutoff (\code{c_L}) is defined as the 80th percentile
         of biomarker values within this group.
 
-  \item High-risk group: subjects with adjusted risk greater than \code{high_thresh}
+  \item High-risk group: subjects with adjusted risk at or above \code{high_thresh}
         (default 0.70), representing individuals likely to have disease.
         The rule-in cutoff (\code{c_H}) is defined as the 20th percentile
         of biomarker values within this group.
-  \item If either group is too small, fallback cutoffs are used based on
-        the global biomarker distribution (5th and 95th percentiles).
+  \item Each group requires six development observations with finite risk and biomarker.
+        Groups with five or fewer use the 5th or 95th percentile, respectively, of
+        all finite development biomarker values. All four probability arguments must
+        lie in [0, 1], with \code{low_thresh <= high_thresh}.
   \item Final classification: biomarker < \code{c_L} "Negative";
         biomarker > \code{c_H} "Positive"; otherwise "Indeterminate".
 }

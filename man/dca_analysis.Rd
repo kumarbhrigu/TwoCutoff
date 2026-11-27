@@ -9,7 +9,8 @@ dca_analysis(
   outcome,
   thresholds = seq(0.01, 0.6, by = 0.01),
   risk_col = "adjusted_risk",
-  ylim_lower = NULL
+  ylim_lower = NULL,
+  cohort = c("auto", "held_out", "development", "all")
 )
 }
 \arguments{
@@ -18,7 +19,7 @@ the augmented dataset with risk scores and outcome.}
 
 \item{outcome}{Character, name of binary disease outcome column (0/1).}
 
-\item{thresholds}{Numeric vector of risk thresholds (default = 0.01 to 0.60 by 0.01).}
+\item{thresholds}{Finite probabilities in [0, 1), default 0.01 to 0.60 by 0.01.}
 
 \item{risk_col}{Character, name of the risk score column to use
 (default = "adjusted_risk"). Allows generalisation beyond the
@@ -26,13 +27,19 @@ default adjusted risk output.}
 
 \item{ylim_lower}{Numeric, lower bound for the y-axis in the decision
 curve plot. If \code{NULL} (default), the bound is computed
-dynamically as \code{min(NB_model, -0.05, na.rm = TRUE) - 0.01}.}
+from the range of all three strategies.}
+
+\item{cohort}{Evaluation cohort. The default uses held-out rows when available,
+or all rows otherwise. Each strategy uses the same rows with a known
+outcome and available probability in \code{risk_col}.}
 }
 \value{
 A list with:
 \itemize{
   \item \code{data}: Data frame of net benefit values for each strategy across thresholds.
   \item \code{plot}: ggplot object showing the decision curve.
+  \item \code{counts} gives total, used, missing-risk, missing-outcome and excluded
+        row counts. Missing reasons can overlap. \code{cohort} names the selected cohort.
 }
 }
 \description{

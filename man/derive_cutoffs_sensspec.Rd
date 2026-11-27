@@ -6,7 +6,7 @@
 \usage{
 derive_cutoffs_sensspec(
   adjust_result,
-  biomarker,
+  biomarker = NULL,
   outcome,
   sens_target = 0.8,
   spec_target = 0.8,
@@ -17,7 +17,9 @@ derive_cutoffs_sensspec(
 \item{adjust_result}{Output list from \code{adjust_score()}, containing
 the augmented dataset with biomarker, adjusted_risk, and outcome.}
 
-\item{biomarker}{Character, name of biomarker column.}
+\item{biomarker}{Optional name of the fitted biomarker. The default uses the
+column recorded by \code{adjust_score()}. For older fits without this
+information, supply the original column name explicitly.}
 
 \item{outcome}{Character, name of binary disease outcome column (0/1).
 If missing, the outcome stored in \code{adjust_result} will be used.}
@@ -30,7 +32,22 @@ If missing, the outcome stored in \code{adjust_result} will be used.}
 }
 \value{
 List with rule-out cutoff (\code{c_L}), rule-in cutoff (\code{c_H}),
-        classification vector, and augmented dataset.
+        classification vector for all rows, and augmented dataset. A saved split
+        restricts estimation to development rows.
+        \code{risk_operating_points} records each selected risk threshold, its target,
+        and its achieved sensitivity and specificity on the development risk scores.
+        \code{biomarker_operating_points} reports the corresponding rates after
+        mapping on development patients with a measured biomarker and known outcome.
+        \code{meets_target} checks rule-out sensitivity or rule-in specificity.
+        Both tables include the numbers of cases and controls used on that scale.
+        The result carries forward \code{split} and \code{included_rows}.
+        \code{mapping_method} names the smoother and \code{mapping_curve} contains
+        the returned-data row position, biomarker, risk and fitted risk for each
+        finite development pair, in biomarker order.
+        Older objects without a split use all supplied rows for estimation.
+        Three-zone classification requires finite cutoffs with \code{c_L < c_H}.
+        A \code{twocutoff_order_error} carries \code{c_L}, \code{c_H} and \code{reason}
+        when the proposed pair is equal, crossed or non-finite.
 }
 \description{
 Implements a ROC-guided two-cutoff approach to classify subjects into
@@ -40,14 +57,21 @@ rule-out, rule-in, or indeterminate zones using confounder-adjusted risk scores.
 \strong{Method}
 \itemize{
   \item Compute ROC curve with predictor = \code{adjusted_risk} and outcome = true disease status.
+        Higher scores correspond to outcome 1. Both outcome classes are required.
   \item Identify thresholds:
         \itemize{
-          \item Rule-out threshold (\code{T_L}): lowest risk threshold with sensitivity\eqn{\geq} \code{sens_target} (default 0.80).
-          \item Rule-in threshold (\code{T_H}): highest risk threshold with specificity\eqn{\geq} \code{spec_target} (default 0.80).
+          \item For rule-out, maximize specificity among finite empirical thresholds with sensitivity at least \code{sens_target}.
+          \item For rule-in, maximize sensitivity among finite empirical thresholds with specificity at least \code{spec_target}.
+          Ties favor the higher achieved value of the constrained metric, then the smaller threshold.
+          The function stops if no finite threshold reaches a requested minimum.
         }
-  \item Map thresholds back to biomarker scale by fitting a LOESS regression
-        (\code{adjusted_risk} ~ biomarker, default span = 0.35 (user-adjustable via loess_span)) and
-         interpolating biomarker values at \code{T_L} and \code{T_H}.
+  \item Fit LOESS on the paired development observations when the correlation is positive,
+        otherwise fit increasing isotonic regression. Connect fitted risks at adjacent
+        distinct biomarker values by straight lines. Each risk threshold must intersect
+        this curve at exactly one concentration within the observed range.
+        A \code{twocutoff_mapping_error} reports each rule's \code{status}, all
+        \code{candidates} as closed intervals (equal endpoints denote a point),
+        the \code{cutoffs} uniquely determined, the fitted range, curve and ROC operating points.
   \item Classification:
         \itemize{
           \item biomarker < \code{c_L}= "Negative" (rule-out).

@@ -4,7 +4,8 @@
 \alias{compare_performance}
 \title{Compare cutoff methods}
 \usage{
-compare_performance(percentile_result, sensspec_result, outcome)
+compare_performance(percentile_result, sensspec_result, outcome,
+    cohort = c("auto", "held_out", "development", "all"), id_col = NULL)
 }
 \arguments{
 \item{percentile_result}{Output list from \code{derive_cutoffs_percentile()}.}
@@ -12,35 +13,27 @@ compare_performance(percentile_result, sensspec_result, outcome)
 \item{sensspec_result}{Output list from \code{derive_cutoffs_sensspec()}.}
 
 \item{outcome}{Character, name of binary disease outcome column (0/1).}
+
+\item{cohort}{Evaluation cohort. The default uses held-out rows when a split is available
+and all rows otherwise. Select development, held_out or all to request a specific subset.}
+
+\item{id_col}{Optional unique patient ID column in both result datasets. With an ID,
+the selected cohorts may be in different orders. Biomarker and outcome must agree
+for every matched ID. Without an ID, the original input rows of the evaluation
+cohort must match in order, including their recorded positions when available.}
 }
 \value{
 Data frame summarizing cutoffs and performance metrics for each method.
+The columns \code{Cohort} and \code{N} identify the evaluation cohort and its row count.
 }
 \description{
 Compares rule-out and rule-in cutoffs, classification results,
 and performance metrics across multiple cutoff methods.
 }
 \examples{
-\donttest{n <- 200
-set.seed(123)
-
-# outcome
-DISEASE <- rbinom(n, 1, 0.35)
-
-# biomarker depends on disease
-PTAU <- rnorm(n, mean = 25 + 10 * DISEASE, sd = 8)
-
-# confounders (optional noise)
-AGE <- round(rnorm(n, 73, 7))
-SEX <- sample(c(0,1), n, replace = TRUE)
-BMI <- rnorm(n, 25, 4)
-HTN <- rbinom(n, 1, 0.3)
-DM <- rbinom(n, 1, 0.2)
-
-df <- data.frame(PTAU, AGE, SEX, BMI, HTN, DM, DISEASE)
-
+\donttest{data(alzheimer_data)
 res <- adjust_score(
- df,
+ alzheimer_data,
  biomarker = "PTAU",
  outcome = "DISEASE",
  confounders = c("AGE","SEX","BMI","HTN","DM")

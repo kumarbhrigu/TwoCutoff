@@ -12,19 +12,23 @@
 #'         The rule-out cutoff (\code{c_L}) is defined as the 80th percentile
 #'         of biomarker values within this group.
 #'
-#'   \item High-risk group: subjects with adjusted risk greater than \code{high_thresh}
+#'   \item High-risk group: subjects with adjusted risk at or above \code{high_thresh}
 #'         (default 0.70), representing individuals likely to have disease.
 #'         The rule-in cutoff (\code{c_H}) is defined as the 20th percentile
 #'         of biomarker values within this group.
-#'   \item If either group is too small, fallback cutoffs are used based on
-#'         the global biomarker distribution (5th and 95th percentiles).
+#'   \item Each group requires six development observations with finite risk and biomarker.
+#'         Groups with five or fewer use the 5th or 95th percentile, respectively, of
+#'         all finite development biomarker values. All four probability arguments must
+#'         lie in [0, 1], with \code{low_thresh <= high_thresh}.
 #'   \item Final classification: biomarker < \code{c_L} "Negative";
 #'         biomarker > \code{c_H} "Positive"; otherwise "Indeterminate".
 #' }
 #'
 #' @param adjust_result Output list from \code{adjust_score()}, containing
 #'        the dataset with biomarker, adjusted_risk, and outcome.
-#' @param biomarker Character, name of biomarker column.
+#' @param biomarker Optional name of the fitted biomarker. The default uses the
+#'        column recorded by \code{adjust_score()}. For older fits without this
+#'        information, supply the original column name explicitly.
 #' @param low_thresh Numeric, threshold for defining the low-risk group
 #' (default = 0.05). Very small datasets may produce too few low-risk
 #' subjects at extreme thresholds, triggering fallback cutoffs.
@@ -39,7 +43,16 @@
 #'        within the high-risk group (default = 0.20).
 #'
 #' @return List with rule-out cutoff (\code{c_L}), rule-in cutoff (\code{c_H}),
-#'         classification vector, and augmented dataset.
+#'         classification vector for all rows, and augmented dataset. A saved split
+#'         restricts estimation, including fallback rules, to development rows.
+#'         The result carries forward \code{split} and \code{included_rows}.
+#'         \code{group_counts} and \code{fallback_used} record the usable counts and
+#'         fallback decisions by group. \code{fallback_pool_n} gives the number of
+#'         finite development biomarker values available for fallback.
+#'         Older objects without a split use all supplied rows for estimation.
+#'         Three-zone classification requires finite cutoffs with \code{c_L < c_H}.
+#'         A \code{twocutoff_order_error} carries \code{c_L}, \code{c_H} and \code{reason}
+#'         when the proposed pair is equal, crossed or non-finite.
 #'
 #' @examples
 #' \donttest{n <- 500
@@ -87,7 +100,7 @@
 #'
 #' @export
 derive_cutoffs_percentile <- function(adjust_result,
-                                      biomarker,
+                                      biomarker = NULL,
                                       low_thresh = 0.05,
                                       high_thresh = 0.70,
                                       low_pct = 0.80,   # NEW: user-facing argument
@@ -97,65 +110,58 @@ derive_cutoffs_percentile <- function(adjust_result,
 
   data <- adjust_result$data
 
-  if (!(biomarker %in% names(data))) {
-    stop("Biomarker variable '", biomarker, "' not found in dataset.")
-  }
+  biomarker <- cutoff_biomarker(adjust_result, biomarker)
   if (!("adjusted_risk" %in% names(data))) {
     stop("adjust_score() output must contain 'adjusted_risk'.")
   }
 
-  biomarker_values <- data[[biomarker]]
-  risk_scores <- data$adjusted_risk
-
-  # Define low-risk and high-risk groups
-  low_group <- biomarker_values[risk_scores < low_thresh]
-  high_group <- biomarker_values[risk_scores >= high_thresh]
-
-  # Rule-out cutoff (c_L)
-  if (length(low_group) > 5) {
-    c_L <- quantile(low_group, low_pct, na.rm = TRUE)   # use argument
-  } else {
-    c_L <- quantile(biomarker_values, 0.05, na.rm = TRUE)
-    message(
-      "Number of cases below low_thresh = ", low_thresh,
-      " is too small, so fallback to 5th percentile of biomarker was used. ",
-      "Consider using another low_thresh value if your dataset is small."
-    )
+  params <- list(low_thresh = low_thresh, high_thresh = high_thresh,
+                 low_pct = low_pct, high_pct = high_pct)
+  for (name in names(params)) {
+    value <- params[[name]]
+    if (!is.numeric(value) || length(value) != 1L || !is.finite(value) || value < 0 || value > 1) {
+      stop(name, " must be a single finite number between 0 and 1.")
+    }
   }
+  if (low_thresh > high_thresh) stop("low_thresh must be less than or equal to high_thresh.")
+  development <- cohort_rows(adjust_result, "development")
+  biomarker_values <- data[[biomarker]][development]
+  risk_scores <- data$adjusted_risk[development]
 
-  # Rule-in cutoff (c_H)
-  if (length(high_group) > 5) {
-    c_H <- quantile(high_group, high_pct, na.rm = TRUE) # use argument
-  } else {
-    c_H <- quantile(biomarker_values, 0.95, na.rm = TRUE)
-    message(
-      "Number of cases above high_thresh = ", high_thresh,
-      " is too small, so fallback to 95th percentile of biomarker was used. ",
-      "Consider using another high_thresh value if your dataset is small."
-    )
+  fallback_pool <- biomarker_values[is.finite(biomarker_values)]
+  if (!length(fallback_pool)) stop("At least one finite development biomarker value is required.")
+  usable <- is.finite(biomarker_values) & is.finite(risk_scores)
+  groups <- list(low = biomarker_values[usable & risk_scores < low_thresh],
+                 high = biomarker_values[usable & risk_scores >= high_thresh])
+  group_counts <- lengths(groups)
+  fallback_used <- group_counts < 6L
+  cutoff <- function(group, group_pct, fallback_pct) {
+    if (fallback_used[[group]]) {
+      message("The ", group, "-risk group has ", group_counts[[group]],
+              " usable patients. Using the development biomarker percentile at ", fallback_pct, ".")
+      return(quantile(fallback_pool, fallback_pct, names = FALSE))
+    }
+    quantile(groups[[group]], group_pct, names = FALSE)
   }
-
-  # --- Validate cutoff ordering ---
-  if (c_L >= c_H) {
-    warning(
-      "Rule-out cutoff (c_L) >= rule-in cutoff (c_H). ",
-      "Classifications may be unreliable."
-    )
-  }
+  c_L <- cutoff("low", low_pct, .05)
+  c_H <- cutoff("high", high_pct, .95)
+  check_cutoff_order(c_L, c_H, group_counts = group_counts, fallback_used = fallback_used,
+                     fallback_pool_n = length(fallback_pool))
 
   # Classification based on cutoffs
-  classification <- dplyr::case_when(
-    biomarker_values < c_L ~ "Negative",
-    biomarker_values > c_H ~ "Positive",
-    TRUE ~ "Indeterminate"
-  )
+  classification <- classify_biomarker(data[[biomarker]], c_L, c_H)
 
   result <- list(
-    biomarker = biomarker,          # NEW: store biomarker name
+    biomarker = biomarker,
+    group_counts = group_counts,
+    fallback_used = fallback_used,
+    fallback_pool_n = length(fallback_pool),
     c_L = as.numeric(c_L),
     c_H = as.numeric(c_H),
     class = classification,
-    data = data
+    data = data,
+    split = adjust_result[["split"]],
+    included_rows = adjust_result[["included_rows"]]
   )
   class(result) <- "cutoff.percentile"
   return(result)

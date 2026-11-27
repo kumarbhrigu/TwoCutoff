@@ -16,6 +16,6 @@ The object is returned invisibly after printing a summary.
 }
 \description{
 The \code{print.twocutoff.adjscore} function provides a concise summary of the output
-from the \code{adjust_score} function. It displays mixture parameters, cutoff values,
-and basic classification counts.
+from the \code{adjust_score} function. It displays mixture parameters, score
+summaries, and observed outcome counts.
 }

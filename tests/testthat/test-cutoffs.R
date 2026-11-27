@@ -10,23 +10,20 @@ test_that("derive_cutoffs_percentile returns valid cutoffs", {
 })
 
 
-test_that("derive_cutoffs_sensspec works and warns", {
+test_that("the empirical rule-in point meets the specificity target", {
   set.seed(5)
   df <- data.frame(PTAU = rnorm(20), DISEASE = rbinom(20, 1, 0.5))
   res <- adjust_score(df, biomarker = "PTAU", outcome = "DISEASE")
 
-  expect_warning(
-    cut <- derive_cutoffs_sensspec(res, biomarker = "PTAU", outcome = "DISEASE"),
-    "Specificity target not achievable -> using 95th percentile of adjusted risk as fallback threshold."
-  )
-  expect_s3_class(cut, "cutoff.sensspec")
+  cut <- tryCatch(derive_cutoffs_sensspec(res, biomarker = "PTAU", outcome = "DISEASE"),
+                  twocutoff_mapping_error = identity)
+  expect_gte(cut$risk_operating_points["rule_in", "specificity"], .8)
+  expect_s3_class(cut, "twocutoff_mapping_error")
+  expect_identical(unname(cut$status), c("multiple", "multiple"))
 })
 
 
-test_that("derive_cutoffs_sensspec works and warns", {
-  #set.seed(123)
-
-  # Simulate a dataset with almost no separation between diseased and non-diseased
+test_that("the bundled data give a rule-out point meeting the sensitivity target", {
   res <- adjust_score(
     alzheimer_data,
     biomarker = "PTAU",
@@ -34,13 +31,7 @@ test_that("derive_cutoffs_sensspec works and warns", {
     confounders = c("AGE","SEX","BMI","HTN","DM")
   )
 
-  # Adjust score (no confounders, weak signal)
-  #res <- adjust_score(df, biomarker = "PTAU", outcome = "DISEASE")
-
-  # Expect the cutoff warning (c_L >= c_H)
-  expect_warning(
-    cut <- derive_cutoffs_sensspec(res, biomarker = "PTAU", outcome = "DISEASE"),
-    "Sensitivity target not achievable -> using 5th percentile of adjusted risk as fallback threshold"
-  )
+  cut <- derive_cutoffs_sensspec(res, biomarker = "PTAU", outcome = "DISEASE")
+  expect_gte(cut$risk_operating_points["rule_out", "sensitivity"], .8)
   expect_s3_class(cut, "cutoff.sensspec")
 })
