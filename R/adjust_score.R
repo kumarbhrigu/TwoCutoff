@@ -38,8 +38,9 @@
 #'   declared order. Nominal factors and character columns use indicators, with
 #'   one indicator for a binary factor. Unseen validation levels raise an error.
 #' @param k Integer, number of mixture components (default = 2).
-#' @param maxit Integer, maximum EM iterations.
-#' @param epsilon Numeric, convergence tolerance for EM.
+#' @param maxit Integer, maximum EM iterations per attempt (default = 10000).
+#'   EM stops earlier when the log-likelihood change reaches \code{epsilon}.
+#' @param epsilon Numeric, absolute log-likelihood convergence tolerance for EM (default = 1e-6).
 #' @param CompCase Logical. If TRUE, a biomarker-only fit requires an observed
 #'   biomarker. An xgboost fit also requires the outcome and all selected
 #'   confounders. Rows missing any of these values are excluded before fitting.
@@ -64,10 +65,15 @@
 #'   Set TRUE with an empty covariate selection to train a supervised comparison
 #'   model using only the biomarker posterior. For a paired comparison, supply
 #'   identical eligible rows in the same order, seed, split and training settings.
+#' @param variance Variance structure of the Gaussian mixture. \code{"shared"}
+#'   (default) estimates one common variance for both components. \code{"free"}
+#'   estimates a separate variance for each component, as in earlier fits.
 #'
 #' @return A list containing:
 #' \itemize{
 #'   \item Mixture parameters (\code{mu}, \code{sigma}, \code{lambda}).
+#'         \code{variance} records the fitted variance structure. \code{sigma}
+#'         gives the standard deviation of each component in the same order as \code{mu}.
 #'   \item \code{biomarker} names the fitted biomarker used for deriving cutoffs.
 #'   \item \code{seed} is the fit seed. \code{em} records convergence, iterations
 #'         in the final EM attempt, the last change in log-likelihood, tolerance,
@@ -151,16 +157,18 @@ adjust_score <- function(data_set,
                          outcome,
                          confounders = NULL,
                          k = 2,
-                         maxit = 1000,
-                         epsilon = 1e-8,
+                         maxit = 10000,
+                         epsilon = 1e-6,
                          CompCase = FALSE,
                          xgb_params = NULL,
                          validate = FALSE,
                          test_size = 0.2,
                          seed = 123,
-                         fit_xgboost = length(confounders) > 0L) {
+                         fit_xgboost = length(confounders) > 0L,
+                         variance = c("shared", "free")) {
 
   # --- Check required variables ---
+  variance <- match.arg(variance)
   if (!(biomarker %in% names(data_set))) {
     stop("Biomarker variable '", biomarker, "' not found in dataset.")
   }
@@ -271,7 +279,7 @@ adjust_score <- function(data_set,
   on.exit(options(warn = previous_warn), add = TRUE)
   invisible(utils::capture.output(
     fit <- withr::with_seed(seed, normalmixEM(x = biomarker_values[idx], k = k, maxit = maxit,
-                                             epsilon = epsilon))
+                                             epsilon = epsilon, arbvar = variance == "free"))
   ))
   em <- check_em_convergence(fit, maxit, epsilon)
 
@@ -396,6 +404,7 @@ adjust_score <- function(data_set,
   result$split <- list(development = idx, held_out = held)
   result$class_counts <- counts
   result$biomarker <- unname(biomarker)
+  result$variance <- variance
 
   class(result) <- "twocutoff.adjscore"
   return(result)

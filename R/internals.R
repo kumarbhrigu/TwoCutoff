@@ -18,6 +18,7 @@ print.twocutoff.adjscore <- function(x, ...) {
   cat("Finite Mixture Model for Biomarker\n")
   cat("Number of components:", length(x$mu), "\n\n")
 
+  if (!is.null(x[["variance"]])) cat("Mixture variance:", x[["variance"]], "\n")
   cat("Component means:", round(x$mu, 3), "\n")
   cat("Component SDs:", round(x$sigma, 3), "\n")
   cat("Mixing proportions:", round(x$lambda, 3), "\n\n")

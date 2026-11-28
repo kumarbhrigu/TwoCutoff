@@ -10,14 +10,15 @@ adjust_score(
   outcome,
   confounders = NULL,
   k = 2,
-  maxit = 1000,
-  epsilon = 1e-08,
+  maxit = 10000,
+  epsilon = 1e-06,
   CompCase = FALSE,
   xgb_params = NULL,
   validate = FALSE,
   test_size = 0.2,
   seed = 123,
-  fit_xgboost = length(confounders) > 0L
+  fit_xgboost = length(confounders) > 0L,
+  variance = c("shared", "free")
 )
 }
 \arguments{
@@ -36,9 +37,10 @@ one indicator for a binary factor. Unseen validation levels raise an error.}
 
 \item{k}{Integer, number of mixture components (default = 2).}
 
-\item{maxit}{Integer, maximum EM iterations.}
+\item{maxit}{Integer, maximum EM iterations per attempt (default = 10000).
+EM stops earlier when the log-likelihood change reaches \code{epsilon}.}
 
-\item{epsilon}{Numeric, convergence tolerance for EM.}
+\item{epsilon}{Numeric, absolute log-likelihood convergence tolerance for EM (default = 1e-6).}
 
 \item{CompCase}{Logical. If TRUE, a biomarker-only fit requires an observed
 biomarker. An xgboost fit also requires the outcome and all selected
@@ -48,8 +50,8 @@ labels raise an error. Missing confounder values are passed to xgboost.}
 
 \item{xgb_params}{Optional list of hyperparameters passed to \code{xgboost::xgb.train}.
 Can override default settings such as \code{max_depth = 3}, \code{eta = 0.05},
-\code{subsample = 0.8}, and \code{colsample_bytree = 0.8}.
-The supported probability objectives are \code{binary:logistic} and \code{reg:logistic}.}
+  \code{subsample = 0.8}, and \code{colsample_bytree = 0.8}.
+  The supported probability objectives are \code{binary:logistic} and \code{reg:logistic}.}
 
 \item{validate}{Logical, whether to perform a train/test split.
 If TRUE, eligible rows are split by outcome class before fitting the mixture, encoding covariates
@@ -69,11 +71,17 @@ The caller's R random state is restored on return or error.}
 Set TRUE with an empty covariate selection to train a supervised comparison
 model using only the biomarker posterior. For a paired comparison, supply
 identical eligible rows in the same order, seed, split and training settings.}
+
+\item{variance}{Variance structure of the Gaussian mixture. \code{"shared"}
+(default) estimates one common variance for both components. \code{"free"}
+estimates a separate variance for each component, as in earlier fits.}
 }
 \value{
 A list containing:
 \itemize{
   \item Mixture parameters (\code{mu}, \code{sigma}, \code{lambda}).
+        \code{variance} records the fitted variance structure. \code{sigma}
+        gives the standard deviation of each component in the same order as \code{mu}.
   \item \code{biomarker} names the fitted biomarker used for deriving cutoffs.
   \item \code{seed} is the fit seed. \code{em} records convergence, iterations
         in the final EM attempt, the last change in log-likelihood, tolerance,

@@ -113,10 +113,10 @@ The two components model groups with different biomarker distributions. Clinical
 The model estimates:
 
 - The mean biomarker level for each group,
-- The variability within each group,
+- A common variance for both components by default (`variance = "shared"`), or a separate variance for each component with `variance = "free"`,
 - The proportion of subjects belonging to each population.
 
-The Expectation-Maximization (EM) algorithm is used to iteratively estimate these parameters.
+The Expectation-Maximization (EM) algorithm estimates these parameters. By default, each EM attempt can run for up to 10,000 iterations and stops once it reaches the log-likelihood tolerance (default 1e-6). Set `maxit` to change the iteration limit.
 
 For each observed biomarker value $x$, the fitted model calculates the posterior probability of membership in the higher-mean component $H$:
 
@@ -174,14 +174,15 @@ adjust_score(
   outcome,
   confounders = NULL,
   k = 2,
-  maxit = 1000,
-  epsilon = 1e-08,
+  maxit = 10000,
+  epsilon = 1e-06,
   CompCase = FALSE,
   xgb_params = NULL,
   validate = FALSE,
   test_size = 0.2,
   seed = 123,
-  fit_xgboost = length(confounders) > 0L
+  fit_xgboost = length(confounders) > 0L,
+  variance = c("shared", "free")
 )
 ```
 

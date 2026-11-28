@@ -10,12 +10,17 @@ test_that("derive_cutoffs_percentile returns valid cutoffs", {
 })
 
 
-test_that("the empirical rule-in point meets the specificity target", {
+test_that("both variance models retain the empirical ROC point when free variance yields multiple cutoffs", {
   set.seed(5)
   df <- data.frame(PTAU = rnorm(20), DISEASE = rbinom(20, 1, 0.5))
-  res <- adjust_score(df, biomarker = "PTAU", outcome = "DISEASE")
+  shared <- adjust_score(df, biomarker = "PTAU", outcome = "DISEASE")
+  cut <- derive_cutoffs_sensspec(shared)
+  expect_s3_class(cut, "cutoff.sensspec")
+  expect_lt(cut$c_L, cut$c_H)
+  expect_gte(cut$risk_operating_points["rule_in", "specificity"], .8)
 
-  cut <- tryCatch(derive_cutoffs_sensspec(res, biomarker = "PTAU", outcome = "DISEASE"),
+  free <- adjust_score(df, biomarker = "PTAU", outcome = "DISEASE", variance = "free")
+  cut <- tryCatch(derive_cutoffs_sensspec(free),
                   twocutoff_mapping_error = identity)
   expect_gte(cut$risk_operating_points["rule_in", "specificity"], .8)
   expect_s3_class(cut, "twocutoff_mapping_error")

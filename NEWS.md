@@ -1,5 +1,9 @@
 # TwoCutoff News
 
+## Development version
+
+- `adjust_score()` now defaults to a shared variance for the two Gaussian mixture components and a maximum of 10,000 EM iterations per attempt with an absolute log-likelihood tolerance of 1e-6. EM still stops when the convergence criterion is met. Use `variance = "free", maxit = 1000, epsilon = 1e-8` to reproduce the previous defaults at the same seed. The fitted object records these settings in `variance`, `em$maxit` and `em$epsilon`.
+
 ## TwoCutoff 0.1.0 (2026-06-06)
 
 ### New Features

@@ -26,6 +26,17 @@ The TwoCutoff package supports reproducible diagnostic pipelines by integrating:
 
 ------------------------------------------------------------------------
 
+## Mixture fitting
+
+`adjust_score()` estimates a common variance for the two biomarker components by default. Use `variance = "free"` to estimate each component's variance separately. EM runs for up to 10,000 iterations per attempt with a default log-likelihood tolerance of 1e-6. The fit records the variance setting in `fit$variance`, the cap in `fit$em$maxit` and the actual number of iterations in `fit$em$iterations`.
+
+```r
+fit <- adjust_score(alzheimer_data, "PTAU", "DISEASE")
+fit_free <- adjust_score(alzheimer_data, "PTAU", "DISEASE", variance = "free")
+# Reproduce the earlier defaults at the same seed.
+fit_original <- adjust_score(alzheimer_data, "PTAU", "DISEASE", variance = "free", maxit = 1000, epsilon = 1e-8)
+```
+
 ## 🛠 Installation
 
 ``` r

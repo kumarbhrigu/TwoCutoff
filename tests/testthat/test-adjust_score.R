@@ -9,6 +9,9 @@ test_that("adjust_score returns correct structure", {
   res <- adjust_score(df, biomarker = "PTAU", outcome = "DISEASE")
 
   expect_s3_class(res, "twocutoff.adjscore")
+  expect_equal(res$em$maxit, 10000)
+  expect_equal(res$em$epsilon, 1e-6)
+  expect_lt(res$em$iterations, res$em$maxit)
   expect_true("p_disease" %in% names(res$data))
   expect_true("adjusted_risk" %in% names(res$data))
 })
