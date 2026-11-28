@@ -110,6 +110,8 @@
 #' Interpreting \code{p_disease} as disease-related assumes that the higher-mean
 #' component corresponds to disease. Component order in the fit is arbitrary.
 #' Equal fitted means prevent identification of a higher-mean component and raise an error.
+#' A \code{twocutoff_direction_warning} is issued when higher biomarker values are
+#' associated with outcome 0 among development rows with a known outcome (upper 95\% DeLong limit of the AUC below 0.5).
 #' EM must reach its log-likelihood tolerance before scores are calculated. A
 #' decrease larger than floating-point roundoff also fails. Convergence on the
 #' final permitted iteration is valid. If the returned likelihood history fails
@@ -271,6 +273,8 @@ adjust_score <- function(data_set,
                    counts$development[1L], counts$development[2L]))
     }
   }
+
+  check_marker_direction(biomarker_values[idx], y[idx], biomarker)
 
   # --- Fit mixture model ---
   # mixtools changes the warning option internally and prints failure even if

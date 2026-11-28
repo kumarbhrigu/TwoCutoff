@@ -1,7 +1,7 @@
 Package: TwoCutoff
 Type: Package
 Title: Deriving Clinically Interpretable Cutoffs for Disease Biomarkers
-Version: 0.1.0
+Version: 0.1.0.9000
 Authors@R: c(person(("Bhrigu Kumar"), "Rajbongshi",
                     email="kumarbhrigu536@gmail.com",
                     role=c("aut", "cre","ctb")),

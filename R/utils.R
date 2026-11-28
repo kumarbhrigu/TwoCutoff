@@ -114,6 +114,26 @@ select_roc_point <- function(points, target, metric, other_metric) {
   candidates[ranked[1L], , drop = FALSE]
 }
 
+# The package treats higher biomarker values as evidence for outcome 1. Warn when the
+# development data clearly point the other way (upper 95% DeLong limit of the AUC below
+# 0.5), because both cutoff rules would then be reversed. Chance AUCs near 0.5 stay silent.
+check_marker_direction <- function(values, y, biomarker) {
+  known <- is.finite(values) & !is.na(y)
+  counts <- class_counts(y[known])
+  if (any(counts < 2L)) return(invisible(NA_real_))
+  curve <- pROC::roc(y[known], values[known], levels = c(0, 1), direction = "<", quiet = TRUE)
+  interval <- as.numeric(pROC::ci.auc(curve, method = "delong"))
+  if (is.finite(interval[3L]) && interval[3L] < 0.5) {
+    warning(warningCondition(sprintf(paste(
+      "In the development data, higher '%s' values are associated with outcome 0",
+      "(AUC = %.3f, 95%% CI %.3f-%.3f). TwoCutoff assumes higher biomarker values indicate",
+      "outcome 1; if lower values indicate disease, multiply the biomarker by -1 before",
+      "fitting and back-transform the cutoffs."),
+      biomarker, interval[2L], interval[1L], interval[3L]), class = "twocutoff_direction_warning"))
+  }
+  invisible(interval[2L])
+}
+
 class_counts <- function(y) {
   structure(tabulate(y + 1L, nbins = 2L), names = c("negative", "positive"))
 }
